@@ -126,7 +126,7 @@ export function LevelMap({ current, unlocked, custom = [] }: Props) {
               >
                 <LevelHeader level={level} here={false} />
                 <div className="relative mt-3 min-h-28">
-                  <div className="pointer-events-none max-h-28 select-none overflow-hidden blur-[5px]" aria-hidden="true">
+                  <div className="pointer-events-none max-h-28 select-none overflow-hidden blur-[5px]" aria-hidden="true" inert>
                     <LevelItems id={level.id} preview />
                   </div>
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-lg bg-white/60 px-4 text-center text-slate-700 dark:bg-slate-900/60 dark:text-slate-200">

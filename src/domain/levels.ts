@@ -8,21 +8,24 @@ export interface Level {
   min: number;
   /** Exclusive upper bound (percent); the last level includes 100. */
   max: number;
+  /** Fill colour for bars, rings and borders. */
   color: string;
+  /** Darker shade for text on white: at least 4.5:1 (WCAG AA). */
+  text: string;
 }
 
 /** Below this value the app shows support resources instead of tasks. */
 export const SAFETY_THRESHOLD = 15;
 
 export const LEVELS: readonly Level[] = [
-  { id: 0, min: 0, max: 5, color: '#64748b' },
-  { id: 1, min: 5, max: 15, color: '#7c8db5' },
-  { id: 2, min: 15, max: 30, color: '#0ea5e9' },
-  { id: 3, min: 30, max: 50, color: '#14b8a6' },
-  { id: 4, min: 50, max: 70, color: '#22c55e' },
-  { id: 5, min: 70, max: 85, color: '#eab308' },
-  { id: 6, min: 85, max: 95, color: '#f97316' },
-  { id: 7, min: 95, max: 101, color: '#ef4444' },
+  { id: 0, min: 0, max: 5, color: '#64748b', text: '#475569' },
+  { id: 1, min: 5, max: 15, color: '#7c8db5', text: '#4a5a85' },
+  { id: 2, min: 15, max: 30, color: '#0ea5e9', text: '#0369a1' },
+  { id: 3, min: 30, max: 50, color: '#14b8a6', text: '#0f766e' },
+  { id: 4, min: 50, max: 70, color: '#22c55e', text: '#15803d' },
+  { id: 5, min: 70, max: 85, color: '#eab308', text: '#a16207' },
+  { id: 6, min: 85, max: 95, color: '#f97316', text: '#c2410c' },
+  { id: 7, min: 95, max: 101, color: '#ef4444', text: '#b91c1c' },
 ];
 
 export const clampBattery = (value: number): number => {

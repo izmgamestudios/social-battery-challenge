@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AUTHOR, DEMO_URL, REPO_URL } from '../../config';
 import { routeHref, type Route } from '../../routes';
 import { Icon } from './Icon';
+import { scrollBehavior } from '../../motion';
 
 interface FooterProps {
   onNavigate: (route: Route) => void;
@@ -88,7 +89,7 @@ export function Footer({ onNavigate, year }: FooterProps) {
           <p>{t('footer.rights', { year, name: AUTHOR.name })} · <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">{t('footer.license')}</a></p>
           <div className="flex gap-4">
             <a href={DEMO_URL} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">{t('footer.demo')}</a>
-            <button type="button" onClick={() => window.scrollTo?.({ top: 0, behavior: 'smooth' })} className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+            <button type="button" onClick={() => window.scrollTo?.({ top: 0, behavior: scrollBehavior() })} className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
               <Icon name="up" className="h-3.5 w-3.5" /> {t('footer.backToTop')}
             </button>
           </div>

@@ -33,7 +33,7 @@ export function TaskCard({ heading, task, done, onComplete, cancelled = false, o
         </span>
       </div>
       {hint && <p className="mb-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
-      <p className={`text-lg ${done || cancelled ? 'text-slate-400 line-through' : ''}`}>{task.customText ?? t(`tasks.${task.id}`)}</p>
+      <p className={`text-lg ${done || cancelled ? 'text-slate-500 line-through dark:text-slate-400' : ''}`}>{task.customText ?? t(`tasks.${task.id}`)}</p>
       {task.customText && (
         <span className="mt-1 inline-block rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">
           {t('suggest.mineChip')}
@@ -46,7 +46,7 @@ export function TaskCard({ heading, task, done, onComplete, cancelled = false, o
           type="button"
           onClick={() => onComplete(task.id)}
           disabled={done}
-          className="min-h-12 flex-1 rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
+          className="min-h-12 flex-1 rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
         >
           {done ? `✓ ${t('task.done')}` : t('task.markDone')}
         </button>

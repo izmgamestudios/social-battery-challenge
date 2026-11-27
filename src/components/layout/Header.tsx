@@ -54,7 +54,7 @@ export function Header({ route, onNavigate, menuOpen, onMenuOpenChange }: Header
     }`;
     const body = (
       <>
-        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${active ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
+        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${active ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
           <Icon name={item.icon} />
         </span>
         <span className="min-w-0">
@@ -62,7 +62,7 @@ export function Header({ route, onNavigate, menuOpen, onMenuOpenChange }: Header
             {label}
             {item.kind === 'link' && <Icon name="external" className="h-3.5 w-3.5 opacity-60" />}
           </span>
-          <span className="block text-xs text-slate-500 dark:text-slate-400">{desc}</span>
+          <span className="block text-xs text-slate-600 dark:text-slate-400">{desc}</span>
         </span>
       </>
     );
@@ -83,7 +83,7 @@ export function Header({ route, onNavigate, menuOpen, onMenuOpenChange }: Header
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-sky-600 focus:px-3 focus:py-2 focus:text-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-sky-700 focus:px-3 focus:py-2 focus:text-white">
         {t('nav.skip')}
       </a>
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">

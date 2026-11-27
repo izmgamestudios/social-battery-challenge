@@ -12,11 +12,14 @@ import { Guide } from './pages/Guide';
 import { LockedView } from './pages/LockedView';
 import { PageTitle } from './pages/PageCard';
 import { useRoute, type Route } from './routes';
+import { scrollBehavior } from './motion';
 import { buildDemoState, isEmptyState } from './domain/demoData';
 import { DataPanel } from './components/DataPanel';
 import { GrowthPanel } from './components/GrowthPanel';
 import { TaskBoard } from './components/TaskBoard';
 import { History } from './components/History';
+import { Trend } from './components/Trend';
+import { getTrend, summarizeTrend } from './domain/trend';
 import { AscentPlan } from './components/AscentPlan';
 import { ComfortKit } from './components/ComfortKit';
 import { LevelMap } from './components/LevelMap';
@@ -146,6 +149,8 @@ export default function App({ now = () => new Date() }: AppProps) {
 
   const support = plan?.support ?? false;
   const board = useMemo(() => buildBoard(state, todayKey, level?.id ?? null, customTasks), [state, todayKey, level, customTasks]);
+  const trendDays = useMemo(() => getTrend(state, todayKey, undefined, customTasks), [state, todayKey, customTasks]);
+  const trendSummary = useMemo(() => summarizeTrend(trendDays), [trendDays]);
   const growth = useMemo(() => (level && level.id >= 2 ? getLevelProgressReport(state, level.id, todayKey) : null), [state, level, todayKey]);
 
   const onSave = () => setState((s) => applyCheckin(s, todayKey, draft));
@@ -226,7 +231,7 @@ export default function App({ now = () => new Date() }: AppProps) {
               onClick={onSave}
               disabled={!isDirty}
               data-testid="save-checkin"
-              className="mt-4 w-full rounded-xl bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
+              className="mt-4 w-full rounded-xl bg-sky-700 px-4 py-3 font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
             >
               {!isDirty ? `✓ ${t('checkin.saved')}` : hasCheckedIn ? t('checkin.update') : t('checkin.save')}
             </button>
@@ -238,7 +243,7 @@ export default function App({ now = () => new Date() }: AppProps) {
               onSubmit={(answers) => setState((s) => recordSelfTest(s, todayKey, answers))}
               onUse={(value) => {
                 setDraft(value);
-                document.getElementById('checkin-title')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+                document.getElementById('checkin-title')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' });
               }}
             />
           )}
@@ -341,6 +346,7 @@ export default function App({ now = () => new Date() }: AppProps) {
                   <div
                     className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
                     role="progressbar"
+                    aria-labelledby="levelup-title"
                     aria-valuemin={0}
                     aria-valuemax={progress.required}
                     aria-valuenow={progress.done}
@@ -427,6 +433,7 @@ export default function App({ now = () => new Date() }: AppProps) {
           <section className={card}>
             <History points={getRecentCheckins(state, todayKey)} />
           </section>
+          <Trend days={trendDays} summary={trendSummary} />
           {board.length > 0 && <TaskBoard entries={board} todayKey={todayKey} />}
       </>
     ),

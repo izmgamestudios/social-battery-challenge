@@ -33,7 +33,7 @@ export function Demo({ isEmpty, onLoadSample }: DemoProps) {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="demo-open"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 font-semibold text-white hover:bg-sky-700"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 font-semibold text-white hover:bg-sky-800"
           >
             <Icon name="demo" /> {t('demo.open')}
           </a>

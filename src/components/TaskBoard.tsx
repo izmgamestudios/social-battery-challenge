@@ -13,7 +13,7 @@ import {
   type BoardStatus,
 } from '../domain/board';
 import { StatusDonut, WeeklyBars } from './Charts';
-import { STATUS_COLORS } from './statusColors';
+import { STATUS_CHIP_COLORS, STATUS_COLORS } from './statusColors';
 
 interface Props {
   entries: readonly BoardEntry[];
@@ -116,7 +116,7 @@ export function TaskBoard({ entries, todayKey }: Props) {
               style={{ borderInlineStartColor: STATUS_COLORS[e.status] }}
             >
               <div className="min-w-0 flex-1">
-                <p className={e.status === 'cancelled' ? 'text-slate-400 line-through' : ''}>{e.task.customText ?? t(`tasks.${e.task.id}`)}</p>
+                <p className={e.status === 'cancelled' ? 'text-slate-500 line-through dark:text-slate-400' : ''}>{e.task.customText ?? t(`tasks.${e.task.id}`)}</p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {e.kind === 'weekly' ? t('board.weekOf', { date: day(e.dateKey) }) : day(e.dateKey)} · {t(`board.kind.${e.kind}`)}
                   {e.level !== null && ` · L${e.level}`} · +{e.xp} XP
@@ -124,7 +124,7 @@ export function TaskBoard({ entries, todayKey }: Props) {
               </div>
               <span
                 className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium text-white"
-                style={{ backgroundColor: STATUS_COLORS[e.status] }}
+                style={{ backgroundColor: STATUS_CHIP_COLORS[e.status] }}
               >
                 {t(`board.status.${e.status}`)}
               </span>

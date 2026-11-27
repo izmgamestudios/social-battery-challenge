@@ -10,9 +10,13 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 - "Suggested by @user" credit on task cards and in the level map (#6).
 - Community pick of the week on Today, chosen from `featured` in the pack or rotated by level; never at L0–L1 (#7).
 - Suggestion dashboard link and a weekly triage reminder workflow with a 7-day reply target (#9).
+- 4-week trend on Progress: battery line, tasks per day, XP, a plain-language summary and a data table (#12).
+- Accessibility checks in CI: axe-core (WCAG 2.1 AA) on every page in both languages, phone and desktop, light and dark, plus keyboard and reduced-motion tests (#14). See docs/ACCESSIBILITY.md.
 
 ### Changed
 
+- Better contrast everywhere: darker buttons, level names, status chips and growth bars; no faded text (#14).
+- Transitions and smooth scrolling are off when the system asks for reduced motion (#14).
 - Blocklist split into whole words and word stems, extended in English and Turkish (alcohol, gambling, weapons, eating-disorder terms), with tests for false positives such as "skills", "kuş", "kusursuz" and "esrarengiz" (#10).
 
 ## [0.1.0] - 2026-11-27

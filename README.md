@@ -42,6 +42,8 @@ English first, Turkish as the second language (Türkiye is the pilot region). MI
 | Navigation | Hash routes (`#/today`, `#/progress`, `#/plan`, `#/community`, `#/data`, `#/guide`, `#/faq`, `#/credits`, `#/demo`), a header mega menu on desktop, a bottom tab bar on phones, and a footer with contact details |
 | Guide, FAQ, Credits | Step-by-step guide, 10 FAQs and credits for the maker, the studies behind the comfort kit and the open-source stack (EN + TR) |
 | Demo | Links to the live GitHub Pages build and loads three weeks of sample data built with the real rules |
+| 4-week trend | Battery line and tasks per day for 28 days, with a plain-language summary and a table |
+| Accessibility | WCAG 2.1 AA checked with axe in CI on every page (EN/TR, phone/desktop, light/dark), keyboard and reduced-motion tests. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) |
 | Progress | XP, streak (one missed day a week is forgiven), badges, 7-day chart, 9:16 share card |
 | Import / export | Own backup format **.sbctdz** (deflate-compressed, SHA-256 checksum) and JSON restore everything; CSV, Excel (.xlsx), PDF, Word (.docx), HTML, Markdown and TXT are reports. All built in the browser with no extra libraries |
 | Privacy and storage | No backend, no database, no accounts, no tracking. Progress is stored in first-party cookies (compressed, split into ≤2 chunks of 3.8 KB, SameSite=Lax, 400-day lifetime) with a localStorage copy as backup when cookies are blocked or full |
@@ -54,6 +56,7 @@ cd social-battery-challenge
 npm install
 npm run dev        # http://localhost:5173
 npm test           # unit + component tests (Vitest)
+npm run test:a11y  # accessibility checks on the build (Playwright + axe)
 npm run build      # typecheck + one self-contained file: dist/index.html
 ```
 

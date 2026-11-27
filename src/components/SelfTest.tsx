@@ -74,7 +74,7 @@ export function SelfTest({ result, trend, onSubmit, onUse }: SelfTestProps) {
                       key={v}
                       className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-1 py-2 text-center text-sm leading-tight sm:text-xs transition focus-within:ring-2 focus-within:ring-sky-400 ${
                         checked
-                          ? 'border-sky-600 bg-sky-600 font-semibold text-white'
+                          ? 'border-sky-600 bg-sky-700 font-semibold text-white'
                           : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800'
                       }`}
                     >
@@ -108,7 +108,7 @@ export function SelfTest({ result, trend, onSubmit, onUse }: SelfTestProps) {
             type="submit"
             disabled={!complete}
             data-testid="selftest-submit"
-            className="w-full rounded-xl bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
+            className="w-full rounded-xl bg-sky-700 px-4 py-3 font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
           >
             {t('selfTest.submit')}
           </button>
@@ -127,7 +127,7 @@ export function SelfTest({ result, trend, onSubmit, onUse }: SelfTestProps) {
                 onUse(result.suggested);
                 setUsedValue(result.suggested);
               }}
-              className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+              className="rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
             >
               {t('selfTest.use', { value: result.suggested })}
             </button>

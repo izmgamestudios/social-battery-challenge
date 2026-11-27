@@ -1,4 +1,5 @@
 // src/components/BatteryGauge.tsx
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getLevel } from '../domain/levels';
 
@@ -35,7 +36,7 @@ export function BatteryGauge({ value }: Props) {
           {t('battery.value', { value })}
         </text>
       </svg>
-      <p className="mt-1 font-semibold" style={{ color: level.color }} data-testid="level-label">
+      <p className="mt-1 font-semibold text-[var(--level-text)] dark:text-[var(--level-color)]" style={{ '--level-text': level.text, '--level-color': level.color } as CSSProperties} data-testid="level-label">
         {t('battery.level', { id: level.id, name })}
       </p>
       <p className="mt-1 max-w-sm text-center text-sm text-slate-600 dark:text-slate-300">{t(`levelDesc.l${level.id}`)}</p>

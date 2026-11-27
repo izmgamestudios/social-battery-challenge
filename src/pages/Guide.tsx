@@ -19,7 +19,7 @@ export function Guide() {
       <ol className="space-y-3">
         {steps.map((s, i) => (
           <li key={s.title} className={`${card} flex gap-4`}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-sm font-bold text-white" aria-hidden="true">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-700 text-sm font-bold text-white" aria-hidden="true">
               {i + 1}
             </span>
             <div>

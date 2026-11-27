@@ -41,7 +41,7 @@ export function AscentPlan({ current, todayKey }: Props) {
               key={row.level}
               data-testid={`plan-${row.level}`}
               data-status={row.status}
-              className={`relative pb-4 last:pb-0 ${row.status === 'done' ? 'opacity-50' : ''}`}
+              className={`relative pb-4 last:pb-0 ${row.status === 'done' ? 'text-slate-500 dark:text-slate-400' : ''}`}
             >
               <span
                 className={`absolute -start-[27px] top-1 h-3 w-3 rounded-full ring-4 ring-white dark:ring-slate-900 ${row.status === 'current' ? 'scale-125' : ''}`}

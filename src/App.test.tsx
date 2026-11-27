@@ -462,3 +462,27 @@ describe('App community tasks', () => {
     expect(screen.queryByTestId('pick-card')).not.toBeInTheDocument();
   });
 });
+
+describe('App 4-week trend', () => {
+  it('summarizes sample data in words and offers a table', async () => {
+    render(<App now={NOW} />);
+    go('demo');
+    fireEvent.click(screen.getByTestId('demo-load'));
+    go('progress');
+    const summary = screen.getByTestId('trend-summary');
+    expect(summary).toHaveTextContent(/Your average battery went up \d+ points, from \d+% to \d+%\./);
+    expect(summary).toHaveTextContent('21 check-ins');
+    expect(screen.getByTestId('trend').querySelector('svg')).toHaveAttribute('role', 'img');
+    expect(screen.getByTestId('trend-table').querySelectorAll('tbody tr')).toHaveLength(28);
+    await act(async () => { await i18n.changeLanguage('tr'); });
+    expect(screen.getByTestId('trend-summary')).toHaveTextContent(/Ortalama pilin \d+ puan arttı/);
+  });
+
+  it('explains a period without enough data', () => {
+    render(<App now={NOW} />);
+    setBattery(40);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+    go('progress');
+    expect(screen.getByTestId('trend-summary')).toHaveTextContent('Not enough check-ins yet to compare the two halves. 1 check-in,');
+  });
+});

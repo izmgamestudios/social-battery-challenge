@@ -21,7 +21,7 @@ export function SafetyScreen() {
       <p className="text-slate-600 dark:text-slate-300">{t('safety.body')}</p>
       <div className="space-y-2">
         {res.emergencyNumber ? (
-          <a href={`tel:${res.emergencyNumber}`} className={`${linkBtn} bg-sky-600 text-white hover:bg-sky-700`}>
+          <a href={`tel:${res.emergencyNumber}`} className={`${linkBtn} bg-sky-700 text-white hover:bg-sky-800`}>
             {t('safety.emergency', { number: res.emergencyNumber })}
           </a>
         ) : (

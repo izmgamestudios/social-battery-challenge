@@ -85,12 +85,12 @@ export function GrowthPanel({ level, report }: Props) {
               </div>
               {g.days !== null && (
                 <div className="mt-2" aria-label={g.weekTargets.map((pct, i) => t('growth.weekly', { week: i + 1, pct })).join(', ')}>
-                  <div className="flex h-4 overflow-hidden rounded-md" style={{ width: `${(g.days / maxDays) * 100}%` }}>
+                  <div className="flex h-4 overflow-hidden rounded-md bg-white" style={{ width: `${(g.days / maxDays) * 100}%` }}>
                     {g.weekTargets.map((pct, i) => (
                       <div
                         key={i}
-                        className="flex flex-1 items-center justify-center border-e border-white text-[10px] font-medium text-white last:border-e-0 dark:border-slate-900"
-                        style={{ backgroundColor: LEVELS[g.level].color, opacity: 0.45 + (0.55 * pct) / 100 }}
+                        className="flex flex-1 items-center justify-center border-e border-white text-[10px] font-semibold text-slate-900 last:border-e-0 dark:border-slate-900"
+                        style={{ backgroundColor: `${LEVELS[g.level].color}${Math.round((0.3 + (0.7 * pct) / 100) * 255).toString(16).padStart(2, '0')}` }}
                         title={t('growth.weekly', { week: i + 1, pct })}
                       >
                         {pct}%
