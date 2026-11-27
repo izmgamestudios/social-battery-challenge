@@ -15,15 +15,15 @@ Six one-week sprints from open-source launch to v1.0. Each sprint is a GitHub mi
 
 **Week 1.** Public repo with green CI, a live demo on GitHub Pages and a v0.1.0 release.
 
-- [ ] **Push repository and enable branch protection on main** · `infra`  
+- [x] **Push repository and enable branch protection on main** · `infra`  
   Push the initial commit, require CI to pass and one review before merge.
-- [ ] **Enable GitHub Pages and publish the demo** · `infra`  
+- [x] **Enable GitHub Pages and publish the demo** · `infra`  
   Turn on Pages (source: GitHub Actions) so `pages.yml` deploys `dist/` on every push to main.
 - [ ] **Release v0.1.0 with changelog** · `infra`  
   Tag the first release and write a short changelog (features, safety model, known limits).
-- [ ] **Add screenshots and a 20-second demo GIF to README** · `community`, `good first issue`  
+- [x] **Add screenshots and a 20-second demo GIF to README** · `community`, `good first issue`  
   People decide in seconds; show the check-in, a task and the level map.
-- [ ] **Create labels and triage flow for task suggestions** · `community`, `safety`  
+- [x] **Create labels and triage flow for task suggestions** · `community`, `safety`  
   `needs-review` → `accepted` or closed with a kind reason, following the CONTRIBUTING checklist.
 
 ## Sprint 2 · Community task pipeline
@@ -45,7 +45,7 @@ Six one-week sprints from open-source launch to v1.0. Each sprint is a GitHub mi
 
 **Week 3.** A 5-question weekly self-check and a simple trend view, all on-device.
 
-- [ ] **Weekly 5-question self-test** · `enhancement`, `safety`  
+- [x] **Weekly 5-question self-test** · `enhancement`, `safety`  
   Short, non-clinical questions on social energy; suggests a battery value. Never scores L0–L1 as failure.
 - [ ] **4-week trend chart** · `enhancement`, `a11y`  
   Show battery, XP and completed tasks for the last 28 days.
