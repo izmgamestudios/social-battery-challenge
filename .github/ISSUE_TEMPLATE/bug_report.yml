@@ -1,0 +1,32 @@
+name: Bug report / Hata bildirimi
+description: Something doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Ne oldu?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Nasıl tekrarlanır?
+      placeholder: |
+        1. Set the battery to 40%
+        2. Tap "Save check-in"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected / Beklenen
+  - type: input
+    id: env
+    attributes:
+      label: Device, browser, language / Cihaz, tarayıcı, dil
+      placeholder: iPhone 13, Safari 18, Türkçe
+  - type: markdown
+    attributes:
+      value: Please don't paste personal data or your full saved progress here.

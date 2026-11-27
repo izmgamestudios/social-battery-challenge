@@ -1,0 +1,294 @@
+{
+  "labels": [
+    {
+      "name": "task-suggestion",
+      "color": "8b5cf6",
+      "description": "Community task idea"
+    },
+    {
+      "name": "needs-review",
+      "color": "fbca04",
+      "description": "Waiting for maintainer review"
+    },
+    {
+      "name": "accepted",
+      "color": "0e8a16",
+      "description": "Accepted, ready to implement"
+    },
+    {
+      "name": "safety",
+      "color": "d73a4a",
+      "description": "Touches L0–L1, crisis resources or wellbeing content"
+    },
+    {
+      "name": "i18n",
+      "color": "1d76db",
+      "description": "Translations and language support"
+    },
+    {
+      "name": "a11y",
+      "color": "5319e7",
+      "description": "Accessibility"
+    },
+    {
+      "name": "community",
+      "color": "c2e0c6",
+      "description": "Community and contributor experience"
+    },
+    {
+      "name": "content",
+      "color": "f9d0c4",
+      "description": "Video / content loop"
+    },
+    {
+      "name": "infra",
+      "color": "bfdadc",
+      "description": "Build, CI, deploy"
+    },
+    {
+      "name": "good first issue",
+      "color": "7057ff",
+      "description": "Good for newcomers"
+    },
+    {
+      "name": "enhancement",
+      "color": "a2eeef",
+      "description": "New feature or request"
+    }
+  ],
+  "milestones": [
+    {
+      "title": "Sprint 1 · Open-source launch",
+      "description": "Public repo with green CI, a live demo on GitHub Pages and a v0.1.0 release.",
+      "issues": [
+        {
+          "title": "Push repository and enable branch protection on main",
+          "body": "Push the initial commit, require CI to pass and one review before merge.\n\n### Acceptance criteria\n\n- [ ] Repo is public with MIT license\n- [ ] `main` requires the CI check\n- [ ] Squash merge only\n\nSprint: Sprint 1 · Open-source launch",
+          "labels": [
+            "infra"
+          ]
+        },
+        {
+          "title": "Enable GitHub Pages and publish the demo",
+          "body": "Turn on Pages (source: GitHub Actions) so `pages.yml` deploys `dist/` on every push to main.\n\n### Acceptance criteria\n\n- [ ] Demo URL works on mobile\n- [ ] Demo URL added to README and repo description\n\nSprint: Sprint 1 · Open-source launch",
+          "labels": [
+            "infra"
+          ]
+        },
+        {
+          "title": "Release v0.1.0 with changelog",
+          "body": "Tag the first release and write a short changelog (features, safety model, known limits).\n\n### Acceptance criteria\n\n- [ ] Tag `v0.1.0`\n- [ ] Release notes in EN and TR\n- [ ] `dist/index.html` attached\n\nSprint: Sprint 1 · Open-source launch",
+          "labels": [
+            "infra"
+          ]
+        },
+        {
+          "title": "Add screenshots and a 20-second demo GIF to README",
+          "body": "People decide in seconds; show the check-in, a task and the level map.\n\n### Acceptance criteria\n\n- [ ] 3 mobile screenshots (EN)\n- [ ] One GIF under 5 MB\n- [ ] Alt text on every image\n\nSprint: Sprint 1 · Open-source launch",
+          "labels": [
+            "community",
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Create labels and triage flow for task suggestions",
+          "body": "`needs-review` → `accepted` or closed with a kind reason, following the CONTRIBUTING checklist.\n\n### Acceptance criteria\n\n- [ ] Labels exist\n- [ ] Saved reply for declined suggestions\n- [ ] Saved reply for crisis messages (from SAFETY.md)\n\nSprint: Sprint 1 · Open-source launch",
+          "labels": [
+            "community",
+            "safety"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sprint 2 · Community task pipeline",
+      "description": "Turn accepted community suggestions into built-in tasks within a week, with credit.",
+      "issues": [
+        {
+          "title": "Credit community authors in the app",
+          "body": "Accepted tasks keep a `suggestedBy` GitHub handle and show a small credit line on the task card.\n\n### Acceptance criteria\n\n- [ ] `suggestedBy` field on Task\n- [ ] Credit shown on task card and level map\n- [ ] Test for both languages\n\nSprint: Sprint 2 · Community task pipeline",
+          "labels": [
+            "community",
+            "enhancement"
+          ]
+        },
+        {
+          "title": "Task of the week",
+          "body": "Highlight one accepted community task each week on the home screen and in the Sunday video.\n\n### Acceptance criteria\n\n- [ ] Config-driven, no backend\n- [ ] Not shown at L0–L1\n\nSprint: Sprint 2 · Community task pipeline",
+          "labels": [
+            "community",
+            "content"
+          ]
+        },
+        {
+          "title": "Import tasks from a JSON file",
+          "body": "Let contributors add task packs (`tasks/*.json`) instead of editing TypeScript, validated at build time.\n\n### Acceptance criteria\n\n- [ ] JSON schema + validation script in CI\n- [ ] Same rules as the in-app validator\n- [ ] Docs in CONTRIBUTING\n\nSprint: Sprint 2 · Community task pipeline",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
+          "title": "Moderation SLA and suggestion dashboard",
+          "body": "Weekly review of open suggestions; target: reply within 7 days.\n\n### Acceptance criteria\n\n- [ ] Saved search link in README\n- [ ] Weekly triage reminder (GitHub Action or calendar)\n\nSprint: Sprint 2 · Community task pipeline",
+          "labels": [
+            "community"
+          ]
+        },
+        {
+          "title": "Expand the in-app blocklist with reviewer feedback",
+          "body": "Keep the device-side filter in sync with what reviewers decline most often.\n\n### Acceptance criteria\n\n- [ ] Words added in EN and TR\n- [ ] Tests for false positives (e.g. 'skills', 'kuş')\n\nSprint: Sprint 2 · Community task pipeline",
+          "labels": [
+            "safety"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sprint 3 · Weekly self-test and insights",
+      "description": "A 5-question weekly self-check and a simple trend view, all on-device.",
+      "issues": [
+        {
+          "title": "Weekly 5-question self-test",
+          "body": "Short, non-clinical questions on social energy; suggests a battery value. Never scores L0–L1 as failure.\n\n### Acceptance criteria\n\n- [ ] Questions reviewed against SAFETY.md\n- [ ] EN + TR\n- [ ] Result is a suggestion, the user decides\n\nSprint: Sprint 3 · Weekly self-test and insights",
+          "labels": [
+            "enhancement",
+            "safety"
+          ]
+        },
+        {
+          "title": "4-week trend chart",
+          "body": "Show battery, XP and completed tasks for the last 28 days.\n\n### Acceptance criteria\n\n- [ ] Accessible chart with text summary\n- [ ] Works offline\n\nSprint: Sprint 3 · Weekly self-test and insights",
+          "labels": [
+            "enhancement",
+            "a11y"
+          ]
+        },
+        {
+          "title": "Export and import my data",
+          "body": "Let people own their data: download a JSON backup and restore it on another device.\n\n### Acceptance criteria\n\n- [ ] Validated on import (same parser as storage)\n- [ ] Clear warning before overwrite\n\nSprint: Sprint 3 · Weekly self-test and insights",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
+          "title": "Accessibility audit (WCAG 2.1 AA)",
+          "body": "Keyboard, screen reader, contrast, reduced motion.\n\n### Acceptance criteria\n\n- [ ] Issues listed and fixed\n- [ ] axe check in CI\n\nSprint: Sprint 3 · Weekly self-test and insights",
+          "labels": [
+            "a11y"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sprint 4 · Installable app and reminders",
+      "description": "Install to the home screen, work offline, optional gentle daily reminder.",
+      "issues": [
+        {
+          "title": "PWA manifest and offline support",
+          "body": "Add a manifest and service worker for the self-hosted build (Pages / CloudPanel).\n\n### Acceptance criteria\n\n- [ ] Installable on Android and iOS\n- [ ] Works offline after first visit\n\nSprint: Sprint 4 · Installable app and reminders",
+          "labels": [
+            "enhancement",
+            "infra"
+          ]
+        },
+        {
+          "title": "Opt-in daily reminder",
+          "body": "Local notification at a time the user chooses; off by default; never sent when last check-in was L0–L1.\n\n### Acceptance criteria\n\n- [ ] Opt-in only\n- [ ] Easy to turn off\n- [ ] Copy reviewed for pressure\n\nSprint: Sprint 4 · Installable app and reminders",
+          "labels": [
+            "enhancement",
+            "safety"
+          ]
+        },
+        {
+          "title": "Türkiye pilot deployment",
+          "body": "Deploy to a pilot subdomain on the CloudPanel server with HTTPS and security headers.\n\n### Acceptance criteria\n\n- [ ] CSP, HSTS, no third-party requests\n- [ ] Same build as Pages\n\nSprint: Sprint 4 · Installable app and reminders",
+          "labels": [
+            "infra"
+          ]
+        },
+        {
+          "title": "Deep links from videos",
+          "body": "`?lng=tr&level=3` opens the app in the right language and shows the matching level.\n\n### Acceptance criteria\n\n- [ ] Documented for video descriptions\n- [ ] No personal data in URLs\n\nSprint: Sprint 4 · Installable app and reminders",
+          "labels": [
+            "content",
+            "i18n"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sprint 5 · Content and community loop",
+      "description": "Connect the daily videos and the app; measure without tracking people.",
+      "issues": [
+        {
+          "title": "Per-task share card",
+          "body": "Share card shows the completed task (not the battery value) as an option.\n\n### Acceptance criteria\n\n- [ ] User chooses what is shown\n- [ ] 1080×1920 PNG\n\nSprint: Sprint 5 · Content and community loop",
+          "labels": [
+            "content",
+            "enhancement"
+          ]
+        },
+        {
+          "title": "Privacy-friendly aggregate metrics",
+          "body": "Optional, self-hosted, cookie-free counts (e.g. check-ins per day by level band, never per person; L0–L1 only as a support-screen counter).\n\n### Acceptance criteria\n\n- [ ] Off in the open-source default build\n- [ ] Documented in README\n\nSprint: Sprint 5 · Content and community loop",
+          "labels": [
+            "infra",
+            "safety"
+          ]
+        },
+        {
+          "title": "Video script library in the repo",
+          "body": "Markdown scripts for the 30-day calendar (hook, task, CTA) in EN and TR.\n\n### Acceptance criteria\n\n- [ ] `docs/videos/` with 30 scripts\n- [ ] Safety language checked\n\nSprint: Sprint 5 · Content and community loop",
+          "labels": [
+            "content",
+            "i18n"
+          ]
+        },
+        {
+          "title": "Battery partner pairing (manual MVP)",
+          "body": "Document a simple, consent-based pairing flow through a form before building anything.\n\n### Acceptance criteria\n\n- [ ] 18+ only\n- [ ] No personal data in the repo\n\nSprint: Sprint 5 · Content and community loop",
+          "labels": [
+            "community",
+            "safety"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sprint 6 · Pilot review and v1.0",
+      "description": "Review the Türkiye pilot, fix what it shows and ship v1.0 in English.",
+      "issues": [
+        {
+          "title": "Pilot KPI review",
+          "body": "Compare pilot numbers with the targets in the strategy doc; decide go/no-go for the global EN launch.\n\n### Acceptance criteria\n\n- [ ] Written retro in `docs/retros/`\n- [ ] Decision recorded\n\nSprint: Sprint 6 · Pilot review and v1.0",
+          "labels": [
+            "community"
+          ]
+        },
+        {
+          "title": "Professional review of L0–L2 content",
+          "body": "A licensed psychologist reviews support-screen, comfort kit and L2 texts.\n\n### Acceptance criteria\n\n- [ ] Feedback applied\n- [ ] Reviewer credited if they agree\n\nSprint: Sprint 6 · Pilot review and v1.0",
+          "labels": [
+            "safety"
+          ]
+        },
+        {
+          "title": "Third language: call for translators",
+          "body": "Open a translation guide and issue for the next language.\n\n### Acceptance criteria\n\n- [ ] Guide in CONTRIBUTING\n- [ ] Crisis resources sourced for that region\n\nSprint: Sprint 6 · Pilot review and v1.0",
+          "labels": [
+            "i18n",
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Release v1.0.0",
+          "body": "Stable release with changelog, demo and contributor credits.\n\n### Acceptance criteria\n\n- [ ] Tag `v1.0.0`\n- [ ] Credits for all task authors\n\nSprint: Sprint 6 · Pilot review and v1.0",
+          "labels": [
+            "infra",
+            "community"
+          ]
+        }
+      ]
+    }
+  ]
+}

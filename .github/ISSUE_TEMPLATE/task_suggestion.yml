@@ -1,0 +1,74 @@
+name: Task suggestion / Görev önerisi
+description: Suggest a small social step for a level. / Bir seviye için küçük bir sosyal adım öner.
+title: "[Task] "
+labels: ["task-suggestion", "needs-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Keep it **small, safe and doable in one day**. No dares, no risky stunts, nothing about hurting yourself or anyone else. See [SAFETY.md](https://github.com/izmgamestudios/social-battery-challenge/blob/main/SAFETY.md).
+
+        Teşekkürler! Görev **küçük, güvenli ve bir günde yapılabilir** olsun.
+
+        > If you're going through something heavy right now, please call your local emergency number (Türkiye: 112) or find a free helpline at https://findahelpline.com.
+  - type: textarea
+    id: task
+    attributes:
+      label: Task / Görev
+      description: One sentence, 10–110 characters. / Tek cümle, 10–110 karakter.
+      placeholder: Ask a colleague how their weekend was.
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Level / Seviye
+      options:
+        - L2
+        - L3
+        - L4
+        - L5
+        - L6
+        - L7
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type / Tür
+      options:
+        - contact
+        - voice
+        - camera
+        - broadcast
+        - stage
+        - recharge
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Written in / Yazıldığı dil
+      options:
+        - English
+        - Türkçe
+    validations:
+      required: true
+  - type: textarea
+    id: translation
+    attributes:
+      label: Translation (optional) / Çeviri (isteğe bağlı)
+      description: The same task in the other language, if you can.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it help? (optional) / Neden işe yarar? (isteğe bağlı)
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks / Kontroller
+      options:
+        - label: It is safe, legal and respects other people's consent. / Güvenli, yasal ve başkalarının rızasına saygılı.
+          required: true
+        - label: I agree that this suggestion is shared under the project's MIT license. / Bu önerinin projenin MIT lisansıyla paylaşılmasını kabul ediyorum.
+          required: true
