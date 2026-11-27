@@ -49,7 +49,7 @@ Six one-week sprints from open-source launch to v1.0. Each sprint is a GitHub mi
   Short, non-clinical questions on social energy; suggests a battery value. Never scores L0–L1 as failure.
 - [ ] **4-week trend chart** · `enhancement`, `a11y`  
   Show battery, XP and completed tasks for the last 28 days.
-- [ ] **Export and import my data** · `enhancement`  
+- [x] **Export and import my data** (shipped early: .sbctdz + 8 formats) · `enhancement`  
   Let people own their data: download a JSON backup and restore it on another device.
 - [ ] **Accessibility audit (WCAG 2.1 AA)** · `a11y`  
   Keyboard, screen reader, contrast, reduced motion.

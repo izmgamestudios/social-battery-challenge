@@ -55,6 +55,28 @@ export const parseState = (raw: unknown): ProgressState => {
     }
   }
 
+  const idList = (value: unknown, valid: (id: string) => boolean): string[] =>
+    Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && valid(id)))] : [];
+  const byDate = (value: unknown, valid: (id: string) => boolean): Record<string, string[]> => {
+    const out: Record<string, string[]> = {};
+    if (!isRecord(value)) return out;
+    for (const [key, ids] of Object.entries(value)) {
+      if (!isDateKey(key)) continue;
+      const list = idList(ids, valid);
+      if (list.length > 0) out[key] = list;
+    }
+    return out;
+  };
+  const knownTask = (id: string) => findTask(id, extra) !== undefined;
+  const ASSIGNED_RE = /^(daily|recharge|stretch):(.+)$/;
+
+  const weekly: Record<string, string> = {};
+  if (isRecord(raw.weekly)) {
+    for (const [key, id] of Object.entries(raw.weekly)) {
+      if (isDateKey(key) && typeof id === 'string' && knownTask(id)) weekly[key] = id;
+    }
+  }
+
   return {
     version: 1,
     checkins,
@@ -69,6 +91,18 @@ export const parseState = (raw: unknown): ProgressState => {
       : [],
     unlockedLevel: Math.min(7, toNonNegativeInt(raw.unlockedLevel)),
     customTasks,
+    cancelled: byDate(raw.cancelled, knownTask),
+    assigned: byDate(raw.assigned, (k) => {
+      const m = ASSIGNED_RE.exec(k);
+      return m !== null && knownTask(m[2]);
+    }),
+    weekly,
+    levelTasksDone: [...new Set(
+      (Array.isArray(raw.levelTasksDone) ? raw.levelTasksDone : []).filter(
+        (n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 2 && n <= 7,
+      ),
+    )].sort((a, b) => a - b),
+    savedAt: toNonNegativeInt(raw.savedAt),
   };
 };
 

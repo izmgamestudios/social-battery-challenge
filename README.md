@@ -17,8 +17,12 @@ English first, Turkish as the second language (Türkiye is the pilot region). MI
 | Level map | Every task by level; locked levels are blurred until unlocked |
 | Ascent calendar | A dated plan from your current level with a daily time budget: 5 → 15 → 30 → 60 → 180 min |
 | Suggest a task | Add your own tasks to your rotation and suggest them to the community through a prefilled GitHub issue |
+| Task layers | Every day: a day task and a recharge step. Every week: one bigger *task of the week* (double XP). Every level: one *level task* milestone (100 XP) |
+| Task board | Every task you were given, colour-coded as done / to do / cancelled / missed, with filters (status, kind, period), a status donut and a 6-week chart. Cancel a task any time: no XP, no penalty |
+| Growth strategy | Per-level targets (days, points, pace, weekly milestones, task-completion target) and a chart of your position in the level against the plan, with a ±15 on-track band |
 | Progress | XP, streak (one missed day a week is forgiven), badges, 7-day chart, 9:16 share card |
-| Privacy | No backend, no accounts, no tracking. Everything stays in your browser's localStorage |
+| Import / export | Own backup format **.sbctdz** (deflate-compressed, SHA-256 checksum) and JSON restore everything; CSV, Excel (.xlsx), PDF, Word (.docx), HTML, Markdown and TXT are reports. All built in the browser with no extra libraries |
+| Privacy and storage | No backend, no database, no accounts, no tracking. Progress is stored in first-party cookies (compressed, split into ≤2 chunks of 3.8 KB, SameSite=Lax, 400-day lifetime) with a localStorage copy as backup when cookies are blocked or full |
 
 ## Quick start
 
@@ -37,7 +41,8 @@ npm run build      # typecheck + one self-contained file: dist/index.html
 
 ```
 src/
-  domain/       pure logic: levels, tasks, progress, level-up, ladder, comfort kit, custom tasks, storage
+  domain/       pure logic: levels, tasks, progress, level-up, ladder, growth, board, today's plan, comfort kit, custom tasks, cookie storage
+  export/       .sbctdz, JSON, CSV, XLSX, DOCX, PDF, HTML, MD, TXT writers (zip and pdf hand-built)
   components/   React UI
   i18n/         i18next setup, en.ts (source) and tr.ts (type-checked against en)
   config.ts     REPO_URL used by the "suggest a task" link

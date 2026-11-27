@@ -6,6 +6,11 @@ import i18n from '../i18n';
 
 beforeEach(async () => {
   localStorage.clear();
+  // Progress is also stored in cookies; jsdom keeps them between tests in a file.
+  for (const part of document.cookie.split(';')) {
+    const name = part.split('=')[0]?.trim();
+    if (name) document.cookie = `${name}=; Path=/; Max-Age=0`;
+  }
   await i18n.changeLanguage('en');
 });
 

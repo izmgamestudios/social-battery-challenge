@@ -2,6 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BatteryGauge } from './components/BatteryGauge';
+import { DataPanel } from './components/DataPanel';
+import { GrowthPanel } from './components/GrowthPanel';
+import { TaskBoard } from './components/TaskBoard';
 import { History } from './components/History';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { AscentPlan } from './components/AscentPlan';
@@ -10,8 +13,11 @@ import { LevelMap } from './components/LevelMap';
 import { SafetyScreen } from './components/SafetyScreen';
 import { SuggestTask } from './components/SuggestTask';
 import { TaskCard } from './components/TaskCard';
+import { buildBoard } from './domain/board';
+import { getLevelProgressReport } from './domain/growth';
 import { getLadderStep } from './domain/ladder';
-import { clampBattery, getLevel, needsSupport, type LevelId } from './domain/levels';
+import { clearAll, loadFromCookies, persist, pickNewer, type SaveReport } from './domain/persistence';
+import { clampBattery, getLevel, type LevelId } from './domain/levels';
 import {
   applyCheckin,
   completeTask,
@@ -21,17 +27,21 @@ import {
   createInitialState,
   getJourney,
   getRecentCheckins,
-  getRecentTaskIds,
+  isDoneInWeek,
+  isTaskCancelled,
   isTaskDone,
+  toggleCancel,
+  addDays,
+  weekStartKey,
   removeCustomTask,
   toDateKey,
   unlockLevel,
   type ProgressState,
 } from './domain/progress';
 import { canvasToPngBlob, drawShareCard } from './domain/shareCard';
-import { clearState, loadState, saveState } from './domain/storage';
-import { getLevelProgress, pickStretchTask } from './domain/levelUp';
-import { NO_REPEAT_DAYS, pickDailyTasks } from './domain/tasks';
+import { loadState } from './domain/storage';
+import { planToday, syncToday } from './domain/today';
+import { WEEKLY_MULTIPLIER } from './domain/tasks';
 
 interface AppProps {
   /** Injectable clock for tests. */
@@ -42,8 +52,16 @@ const card = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:bo
 
 export default function App({ now = () => new Date() }: AppProps) {
   const { t } = useTranslation();
-  const [state, setState] = useState<ProgressState>(() => loadState());
+  const [state, setRawState] = useState<ProgressState>(() => loadState());
+  const [saveReport, setSaveReport] = useState<SaveReport | null>(null);
+  /** Every real change gets a timestamp, so cookie and local copies can be compared. */
   const todayKey = toDateKey(now());
+  const setState = (fn: (s: ProgressState) => ProgressState) =>
+    setRawState((s) => {
+      // Every change also records today's plan, so the task board matches the screen.
+      const next = syncToday(fn(s), todayKey);
+      return next === s ? s : { ...next, savedAt: Date.now() };
+    });
   const todayValue = state.checkins[todayKey];
   const hasCheckedIn = typeof todayValue === 'number';
 
@@ -63,28 +81,53 @@ export default function App({ now = () => new Date() }: AppProps) {
     if (cardUrlRef.current) URL.revokeObjectURL(cardUrlRef.current);
   }, []);
 
+  // Cookies are the primary store; pick them up if they are newer than the local copy.
   useEffect(() => {
-    saveState(state);
+    let alive = true;
+    void loadFromCookies().then((fromCookie) => {
+      if (alive && fromCookie) setRawState((s) => pickNewer(s, fromCookie));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void persist(state).then((report) => {
+      if (alive) setSaveReport(report);
+    });
+    return () => {
+      alive = false;
+    };
   }, [state]);
 
-  const level = hasCheckedIn ? getLevel(todayValue) : null;
-  // Earlier days only, so finishing today's task never swaps today's pick.
-  const recentIds = useMemo(() => getRecentTaskIds(state, todayKey, NO_REPEAT_DAYS), [state, todayKey]);
+  const plan = useMemo(() => planToday(state, todayKey), [state, todayKey]);
+  const level = plan?.level ?? null;
+  const daily = plan?.daily ?? null;
+  const progress = plan?.progress ?? null;
+  const stretch = plan?.stretch ?? null;
+  const weekKey = plan?.weekKey ?? weekStartKey(todayKey);
+  const weeklyTask = plan?.weekly ?? null;
+  const levelTask = plan?.levelTask ?? null;
   const customTasks = useMemo(() => customTasksAsTasks(state), [state]);
-  const daily = useMemo(
-    () => (level ? pickDailyTasks(level.id, todayKey, recentIds, customTasks) : null),
-    [level, todayKey, recentIds, customTasks],
-  );
-  const progress = level && level.id >= 2 ? getLevelProgress(state, level.id, todayKey) : null;
-  const stretch = progress?.ready && level ? pickStretchTask(level.id, todayKey, daily?.main.id, recentIds) : null;
+  const weeklyDone = weeklyTask ? isDoneInWeek(state, weekKey, weeklyTask.id) : false;
+  const weeklyCancelledDay = weeklyTask
+    ? (Array.from({ length: 7 }, (_, i) => addDays(weekKey, i)).find((d) => isTaskCancelled(state, d, weeklyTask.id)) ?? null)
+    : null;
   const badges = computeBadges(state);
-  const support = hasCheckedIn && needsSupport(todayValue);
   const unlocked = (level ? Math.max(state.unlockedLevel, level.id) : state.unlockedLevel) as LevelId;
   const ladderStep = level ? getLadderStep(level.id) : null;
   const journey = getJourney(state);
   const isDirty = !hasCheckedIn || draft !== todayValue;
 
+  const support = plan?.support ?? false;
+  const board = useMemo(() => buildBoard(state, todayKey, level?.id ?? null, customTasks), [state, todayKey, level, customTasks]);
+  const growth = useMemo(() => (level && level.id >= 2 ? getLevelProgressReport(state, level.id, todayKey) : null), [state, level, todayKey]);
+
   const onSave = () => setState((s) => applyCheckin(s, todayKey, draft));
+  const onCancel = (taskId: string) => setState((s) => toggleCancel(s, todayKey, taskId));
+  const onCompleteWeekly = (taskId: string) => setState((s) => completeTask(s, todayKey, taskId, { multiplier: WEEKLY_MULTIPLIER }));
   const onComplete = (taskId: string) => setState((s) => completeTask(s, todayKey, taskId));
   const onCompleteStretch = (taskId: string) =>
     setState((s) => {
@@ -98,8 +141,8 @@ export default function App({ now = () => new Date() }: AppProps) {
       setConfirmReset(true);
       return;
     }
-    clearState();
-    setState(createInitialState());
+    clearAll();
+    setRawState(createInitialState());
     setDraft(50);
     setConfirmReset(false);
   };
@@ -184,20 +227,58 @@ export default function App({ now = () => new Date() }: AppProps) {
 
       {daily && (
         <div className="space-y-4">
-          <TaskCard heading={t('task.today')} task={daily.main} done={isTaskDone(state, todayKey, daily.main.id)} onComplete={onComplete} />
+          <TaskCard
+            heading={t('task.today')}
+            task={daily.main}
+            done={isTaskDone(state, todayKey, daily.main.id)}
+            cancelled={isTaskCancelled(state, todayKey, daily.main.id)}
+            onComplete={onComplete}
+            onCancel={onCancel}
+          />
           <TaskCard
             heading={t('task.recharge')}
             task={daily.recharge}
             done={isTaskDone(state, todayKey, daily.recharge.id)}
+            cancelled={isTaskCancelled(state, todayKey, daily.recharge.id)}
             onComplete={onComplete}
+            onCancel={onCancel}
           />
           {stretch && (
             <TaskCard
               heading={t('task.stretch')}
               task={stretch}
               done={isTaskDone(state, todayKey, stretch.id)}
+              cancelled={isTaskCancelled(state, todayKey, stretch.id)}
               onComplete={onCompleteStretch}
+              onCancel={onCancel}
             />
+          )}
+          {weeklyTask && (
+            <div data-testid="weekly-card">
+              <TaskCard
+                heading={t('layers.weekly')}
+                hint={t('layers.weeklyHint')}
+                task={weeklyTask}
+                done={weeklyDone}
+                cancelled={weeklyCancelledDay !== null}
+                onComplete={onCompleteWeekly}
+                onCancel={(id) => setState((s) => toggleCancel(s, weeklyCancelledDay ?? todayKey, id))}
+                multiplier={WEEKLY_MULTIPLIER}
+                accent="#7c3aed"
+              />
+            </div>
+          )}
+          {levelTask && (
+            <div data-testid="level-task-card">
+              <TaskCard
+                heading={t('layers.level')}
+                hint={t('layers.levelHint')}
+                task={levelTask}
+                done={state.levelTasksDone.includes(levelTask.levels[0])}
+                onComplete={onComplete}
+                accent={level?.color}
+              />
+            </div>
           )}
         </div>
       )}
@@ -230,6 +311,8 @@ export default function App({ now = () => new Date() }: AppProps) {
           )}
         </section>
       )}
+
+      {level && !support && level.id >= 2 && <GrowthPanel level={level.id} report={growth} />}
 
       <section className={`${card} grid grid-cols-3 gap-2 text-center`} data-testid="stats">
         <div>
@@ -272,6 +355,8 @@ export default function App({ now = () => new Date() }: AppProps) {
         <History points={getRecentCheckins(state, todayKey)} />
       </section>
 
+      {!support && board.length > 0 && <TaskBoard entries={board} todayKey={todayKey} />}
+
       <section className={`${card} space-y-3`}>
         <button
           type="button"
@@ -312,6 +397,8 @@ export default function App({ now = () => new Date() }: AppProps) {
           />
         </>
       )}
+
+      <DataPanel state={state} todayKey={todayKey} saveReport={saveReport} onImport={(next) => setState(() => next)} />
 
       <footer className="space-y-3 pb-6 text-center text-xs text-slate-500 dark:text-slate-400">
         <p>{t('app.disclaimer')}</p>

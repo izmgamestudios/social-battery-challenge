@@ -1,7 +1,7 @@
 // src/domain/progress.ts
 import { clampBattery } from './levels';
 import { customToTask, type CustomTask } from './customTasks';
-import { findTask, TASK_XP, type Task, type TaskType } from './tasks';
+import { findTask, LEVEL_TASKS, taskXp, type Task, type TaskType } from './tasks';
 
 export interface ProgressState {
   version: 1;
@@ -21,7 +21,20 @@ export interface ProgressState {
   unlockedLevel: number;
   /** The user's own tasks, kept on this device only. */
   customTasks: CustomTask[];
+  /** dateKey → task ids the person chose to cancel that day (no XP, no penalty). */
+  cancelled: Record<string, string[]>;
+  /** dateKey → tasks shown that day, as `<kind>:<id>` (daily, recharge, stretch). */
+  assigned: Record<string, string[]>;
+  /** Monday dateKey → the week's task id. */
+  weekly: Record<string, string>;
+  /** Levels whose level task is done. */
+  levelTasksDone: number[];
+  /** Epoch ms of the last change; picks the newer copy between cookie and local storage. */
+  savedAt: number;
 }
+
+export type AssignedKind = 'daily' | 'recharge' | 'stretch';
+export const ASSIGNED_KINDS: readonly AssignedKind[] = ['daily', 'recharge', 'stretch'];
 
 export const createInitialState = (): ProgressState => ({
   version: 1,
@@ -35,6 +48,11 @@ export const createInitialState = (): ProgressState => ({
   stretchDone: [],
   unlockedLevel: 0,
   customTasks: [],
+  cancelled: {},
+  assigned: {},
+  weekly: {},
+  levelTasksDone: [],
+  savedAt: 0,
 });
 
 export const customTasksAsTasks = (state: ProgressState): Task[] => state.customTasks.map(customToTask);
@@ -130,22 +148,82 @@ export const applyCheckin = (state: ProgressState, dateKey: string, battery: num
 export const isTaskDone = (state: ProgressState, dateKey: string, taskId: string): boolean =>
   (state.completed[dateKey] ?? []).includes(taskId);
 
+const withoutCancel = (cancelled: Record<string, string[]>, dateKey: string, taskId: string): Record<string, string[]> => {
+  const next = { ...cancelled };
+  const rest = (next[dateKey] ?? []).filter((id) => id !== taskId);
+  if (rest.length > 0) next[dateKey] = rest;
+  else delete next[dateKey];
+  return next;
+};
+
+export const isTaskCancelled = (state: ProgressState, dateKey: string, taskId: string): boolean =>
+  (state.cancelled[dateKey] ?? []).includes(taskId);
+
 export const completeTask = (
   state: ProgressState,
   dateKey: string,
   taskId: string,
-  options: { stretch?: boolean } = {},
+  options: { stretch?: boolean; multiplier?: number } = {},
 ): ProgressState => {
   const task = findTask(taskId, customTasksAsTasks(state));
   if (!task || isTaskDone(state, dateKey, taskId)) return state;
+  const isLevelTask = LEVEL_TASKS.some((t) => t.id === taskId);
+  const levelOfTask = task.levels[0];
   return {
     ...state,
     completed: { ...state.completed, [dateKey]: [...(state.completed[dateKey] ?? []), taskId] },
-    xp: state.xp + TASK_XP[task.type],
+    // Finishing a task you had cancelled simply un-cancels it.
+    cancelled: isTaskCancelled(state, dateKey, taskId) ? withoutCancel(state.cancelled, dateKey, taskId) : state.cancelled,
+    xp: state.xp + Math.round(taskXp(task) * (options.multiplier ?? 1)),
     stretchDone:
       options.stretch && !state.stretchDone.includes(dateKey) ? [...state.stretchDone, dateKey] : state.stretchDone,
+    levelTasksDone:
+      isLevelTask && levelOfTask !== undefined && !state.levelTasksDone.includes(levelOfTask)
+        ? [...state.levelTasksDone, levelOfTask].sort((a, b) => a - b)
+        : state.levelTasksDone,
   };
 };
+
+/** Cancels a task for a day, or restores it. Done tasks can't be cancelled. */
+export const toggleCancel = (state: ProgressState, dateKey: string, taskId: string): ProgressState => {
+  if (isTaskDone(state, dateKey, taskId)) return state;
+  const current = state.cancelled[dateKey] ?? [];
+  const next = current.includes(taskId) ? current.filter((id) => id !== taskId) : [...current, taskId];
+  const cancelled = { ...state.cancelled };
+  if (next.length > 0) cancelled[dateKey] = next;
+  else delete cancelled[dateKey];
+  return { ...state, cancelled };
+};
+
+/**
+ * Records what was shown on a day. A new entry of the same kind replaces an
+ * earlier one that was neither done nor cancelled (e.g. the person changed
+ * their battery and got a different level's task).
+ */
+export const recordAssigned = (
+  state: ProgressState,
+  dateKey: string,
+  entries: ReadonlyArray<{ kind: AssignedKind; id: string }>,
+): ProgressState => {
+  const done = new Set([...(state.completed[dateKey] ?? []), ...(state.cancelled[dateKey] ?? [])]);
+  let list = [...(state.assigned[dateKey] ?? [])];
+  let changed = false;
+  for (const { kind, id } of entries) {
+    const key = `${kind}:${id}`;
+    if (list.includes(key)) continue;
+    list = list.filter((k) => !(k.startsWith(`${kind}:`) && !done.has(k.slice(kind.length + 1))));
+    list.push(key);
+    changed = true;
+  }
+  return changed ? { ...state, assigned: { ...state.assigned, [dateKey]: list } } : state;
+};
+
+export const setWeeklyTask = (state: ProgressState, weekKey: string, taskId: string): ProgressState =>
+  state.weekly[weekKey] ? state : { ...state, weekly: { ...state.weekly, [weekKey]: taskId } };
+
+/** True if the task was completed on any day of the week starting at `weekKey`. */
+export const isDoneInWeek = (state: ProgressState, weekKey: string, taskId: string): boolean =>
+  Array.from({ length: 7 }, (_, i) => addDays(weekKey, i)).some((d) => isTaskDone(state, d, taskId));
 
 /** Unlocks a level permanently; never lowers what was already unlocked. */
 export const unlockLevel = (state: ProgressState, level: number): ProgressState =>

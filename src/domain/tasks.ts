@@ -20,7 +20,31 @@ export interface Task {
   levels: readonly LevelId[];
   /** Set for the user's own tasks; built-in tasks are translated via `tasks.<id>`. */
   customText?: string;
+  /** Overrides the type's XP (level tasks). */
+  xp?: number;
 }
+
+/** XP a task is worth before any weekly bonus. */
+export const taskXp = (task: Task): number => task.xp ?? TASK_XP[task.type];
+
+/** Weekly tasks are worth double. */
+export const WEEKLY_MULTIPLIER = 2;
+export const LEVEL_TASK_XP = 100;
+
+/**
+ * One defining milestone per level ("level task"). Finishing it is the clearest
+ * sign the level is mastered. Translated via `tasks.<id>`.
+ */
+export const LEVEL_TASKS: readonly Task[] = [
+  { id: 'lv2_talk5', type: 'voice', levels: [2], xp: LEVEL_TASK_XP },
+  { id: 'lv3_speak3', type: 'voice', levels: [3], xp: LEVEL_TASK_XP },
+  { id: 'lv4_story_video', type: 'camera', levels: [4], xp: LEVEL_TASK_XP },
+  { id: 'lv5_seven_days', type: 'broadcast', levels: [5], xp: LEVEL_TASK_XP },
+  { id: 'lv6_host_ten', type: 'stage', levels: [6], xp: LEVEL_TASK_XP },
+  { id: 'lv7_offline_month', type: 'recharge', levels: [7], xp: LEVEL_TASK_XP },
+];
+
+export const getLevelTask = (level: LevelId): Task | null => LEVEL_TASKS.find((t) => t.levels.includes(level)) ?? null;
 
 export const MAIN_TASKS: readonly Task[] = [
   { id: 'l2_eye', type: 'contact', levels: [2] },
@@ -129,9 +153,11 @@ export const RECHARGE_TASKS: readonly Task[] = [
 ];
 
 export const ALL_TASKS: readonly Task[] = [...MAIN_TASKS, ...RECHARGE_TASKS];
+/** Everything with an id, including level tasks (kept out of ALL_TASKS so the daily pool stays 100). */
+export const ANY_TASKS: readonly Task[] = [...ALL_TASKS, ...LEVEL_TASKS];
 
 export const findTask = (id: string, extra: readonly Task[] = []): Task | undefined =>
-  ALL_TASKS.find((t) => t.id === id) ?? extra.find((t) => t.id === id);
+  ANY_TASKS.find((t) => t.id === id) ?? extra.find((t) => t.id === id);
 
 /** Small deterministic string hash (FNV-1a) so the same day always yields the same task. */
 export const hashString = (input: string): number => {
@@ -175,4 +201,25 @@ export const pickDailyTasks = (
   const main = pickFrom(pool, recentIds, hashString(`${dateKey}:${level}`), (t) => t.id);
   const recharge = pickFrom(RECHARGE_TASKS, recentIds, hashString(`${dateKey}:recharge`), (t) => t.id);
   return { main, recharge };
+};
+
+/** Types that make a good "task of the week": the bigger steps of a level. */
+const WEEKLY_TYPES: readonly TaskType[] = ['voice', 'camera', 'broadcast', 'stage'];
+
+/**
+ * The week's task for a level: a bigger step from the level pool (voice and up),
+ * different from today's daily task, stable for the whole ISO week.
+ */
+export const pickWeeklyTask = (
+  level: LevelId,
+  weekKey: string,
+  excludeId?: string,
+  custom: readonly Task[] = [],
+): Task | null => {
+  if (level < 2) return null;
+  const pool = [...MAIN_TASKS, ...custom].filter((t) => t.levels.includes(level) && t.id !== excludeId);
+  const big = pool.filter((t) => WEEKLY_TYPES.includes(t.type));
+  const source = big.length > 0 ? big : pool;
+  if (source.length === 0) return null;
+  return source[hashString(`${weekKey}:weekly:${level}`) % source.length];
 };

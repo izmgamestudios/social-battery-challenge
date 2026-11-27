@@ -217,3 +217,85 @@ describe('App task suggestions', () => {
     expect(screen.queryByTestId('suggest-task')).not.toBeInTheDocument();
   });
 });
+
+describe('App task layers, board, growth and data', () => {
+  const checkIn = (value: number) => {
+    render(<App now={NOW} />);
+    setBattery(value);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+  };
+
+  it('shows the task of the week (double XP) and the level task', () => {
+    checkIn(40);
+    expect(screen.getByTestId('weekly-card')).toHaveTextContent('Task of the week');
+    expect(screen.getByTestId('weekly-card')).toHaveTextContent(/\+(30|40) XP/);
+    expect(screen.getByTestId('level-task-card')).toHaveTextContent('Speak up three times in one meeting, class or group.');
+    expect(screen.getByTestId('level-task-card')).toHaveTextContent('+100 XP');
+  });
+
+  it('cancels and restores a task, and the board shows it colour-coded', async () => {
+    checkIn(40);
+    const card = screen.getByText('Recharge step').closest('article')!;
+    fireEvent.click(card.querySelector('[data-testid^="cancel-"]')!);
+    expect(card).toHaveAttribute('data-status', 'cancelled');
+    expect(card).toHaveTextContent('Cancelled: no XP, no penalty.');
+    const list = screen.getByTestId('board-list');
+    expect(list.querySelectorAll('[data-status="cancelled"]')).toHaveLength(1);
+    expect(screen.getByTestId('count-cancelled')).toHaveTextContent('1');
+
+    fireEvent.click(card.querySelector('[data-testid^="cancel-"]')!);
+    expect(card).toHaveAttribute('data-status', 'todo');
+    expect(screen.getByTestId('count-cancelled')).toHaveTextContent('0');
+  });
+
+  it('filters the board by status', () => {
+    checkIn(40);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Mark as done' })[0]);
+    expect(screen.getByTestId('count-done')).toHaveTextContent('1');
+    fireEvent.click(screen.getByTestId('filter-status-todo'));
+    const items = screen.getByTestId('board-list').querySelectorAll('li');
+    expect([...items].every((li) => li.getAttribute('data-status') === 'done')).toBe(true);
+    fireEvent.click(screen.getByTestId('filter-status-done'));
+    expect(screen.getByTestId('board-empty')).toBeInTheDocument();
+  });
+
+  it('shows the growth panel with day, status and the strategy infographic', () => {
+    checkIn(40);
+    expect(screen.getByTestId('growth-day')).toHaveTextContent('Day 1 of 14');
+    expect(screen.getByTestId('growth-status')).toHaveAttribute('data-status', 'ahead');
+    expect(screen.getByTestId('growth-strategy')).toHaveTextContent('L2 · Shell');
+    expect(screen.getByTestId('growth-strategy')).toHaveTextContent('14 days · +15 pts · 1.07 pts/day');
+  });
+
+  it('hides board and growth in the support phase', () => {
+    checkIn(8);
+    expect(screen.queryByTestId('task-board')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('growth-panel')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('weekly-card')).not.toBeInTheDocument();
+    expect(screen.getByTestId('data-panel')).toBeInTheDocument();
+  });
+
+  it('imports a JSON backup after confirmation', async () => {
+    const { toJson } = await import('./export/formats');
+    const { applyCheckin, createInitialState } = await import('./domain/progress');
+    const backup = toJson({ ...applyCheckin(createInitialState(), '2026-11-27', 77), xp: 999 });
+    render(<App now={NOW} />);
+    const file = new File([backup], 'backup.json', { type: 'application/json' });
+    await act(async () => {
+      fireEvent.change(screen.getByTestId('import-input'), { target: { files: [file] } });
+    });
+    await screen.findByTestId('import-confirm');
+    fireEvent.click(screen.getByTestId('import-yes'));
+    expect(screen.getByTestId('stat-xp')).toHaveTextContent('999');
+    expect(screen.getByTestId('data-message')).toHaveTextContent('Imported');
+  });
+
+  it('shows a clear error for a broken file', async () => {
+    render(<App now={NOW} />);
+    const file = new File(['not a backup'], 'x.sbctdz');
+    await act(async () => {
+      fireEvent.change(screen.getByTestId('import-input'), { target: { files: [file] } });
+    });
+    expect(await screen.findByTestId('data-message')).toHaveTextContent('isn’t a Social Battery Challenge backup');
+  });
+});
