@@ -1,4 +1,5 @@
 // src/domain/storage.ts
+import { parseSelfTests } from './selfTest';
 import { clampBattery } from './levels';
 import { CUSTOM_MAX_COUNT, customToTask, isCustomTask, type CustomTask } from './customTasks';
 import { findTask } from './tasks';
@@ -102,6 +103,7 @@ export const parseState = (raw: unknown): ProgressState => {
         (n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 2 && n <= 7,
       ),
     )].sort((a, b) => a - b),
+    selfTests: parseSelfTests(raw.selfTests),
     savedAt: toNonNegativeInt(raw.savedAt),
   };
 };

@@ -6,6 +6,8 @@ import i18n from '../i18n';
 
 beforeEach(async () => {
   localStorage.clear();
+  // Routing reads the hash on mount; every test starts on Today.
+  window.history.replaceState(null, '', '/');
   // Progress is also stored in cookies; jsdom keeps them between tests in a file.
   for (const part of document.cookie.split(';')) {
     const name = part.split('=')[0]?.trim();

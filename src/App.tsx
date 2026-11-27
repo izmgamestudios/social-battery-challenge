@@ -1,16 +1,27 @@
 // src/App.tsx
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BatteryGauge } from './components/BatteryGauge';
+import { BottomNav } from './components/layout/BottomNav';
+import { Footer } from './components/layout/Footer';
+import { Header } from './components/layout/Header';
+import { Credits } from './pages/Credits';
+import { Demo } from './pages/Demo';
+import { Faq } from './pages/Faq';
+import { Guide } from './pages/Guide';
+import { LockedView } from './pages/LockedView';
+import { PageTitle } from './pages/PageCard';
+import { useRoute, type Route } from './routes';
+import { buildDemoState, isEmptyState } from './domain/demoData';
 import { DataPanel } from './components/DataPanel';
 import { GrowthPanel } from './components/GrowthPanel';
 import { TaskBoard } from './components/TaskBoard';
 import { History } from './components/History';
-import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { AscentPlan } from './components/AscentPlan';
 import { ComfortKit } from './components/ComfortKit';
 import { LevelMap } from './components/LevelMap';
 import { SafetyScreen } from './components/SafetyScreen';
+import { SelfTest } from './components/SelfTest';
 import { SuggestTask } from './components/SuggestTask';
 import { TaskCard } from './components/TaskCard';
 import { buildBoard } from './domain/board';
@@ -39,6 +50,7 @@ import {
   type ProgressState,
 } from './domain/progress';
 import { canvasToPngBlob, drawShareCard } from './domain/shareCard';
+import { getSelfTest, getSelfTestTrend, recordSelfTest } from './domain/selfTest';
 import { loadState } from './domain/storage';
 import { planToday, syncToday } from './domain/today';
 import { WEEKLY_MULTIPLIER } from './domain/tasks';
@@ -68,6 +80,12 @@ export default function App({ now = () => new Date() }: AppProps) {
   const lastValue = state.lastCheckin ? state.checkins[state.lastCheckin] : undefined;
   const [draft, setDraft] = useState<number>(() => todayValue ?? lastValue ?? 50);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [route, navigateRaw] = useRoute();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = (next: Route) => {
+    setMenuOpen(false);
+    navigateRaw(next);
+  };
   const [cardUrl, setCardUrl] = useState<string | null>(null);
   const cardUrlRef = useRef<string | null>(null);
 
@@ -147,6 +165,13 @@ export default function App({ now = () => new Date() }: AppProps) {
     setConfirmReset(false);
   };
 
+  const onLoadSample = () => {
+    const demo = buildDemoState(todayKey);
+    setRawState(demo);
+    setDraft(demo.checkins[todayKey] ?? 50);
+    setConfirmReset(false);
+  };
+
   const onShare = async () => {
     if (!journey || !hasCheckedIn || !level) return;
     const headline =
@@ -168,244 +193,277 @@ export default function App({ now = () => new Date() }: AppProps) {
     replaceCardUrl(URL.createObjectURL(blob));
   };
 
-  return (
-    <div className="mx-auto max-w-xl space-y-5 px-4 py-6">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{t('app.title')}</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300">{t('app.tagline')}</p>
-        </div>
-        <LanguageSwitcher />
-      </header>
+  const gate = support ? 'support' : !level ? 'checkin' : null;
+  const locked = gate ? <LockedView reason={gate} onToday={() => navigate('today')} /> : null;
 
-      <section className={card} aria-labelledby="checkin-title">
-        <h2 id="checkin-title" className="mb-4 text-center font-semibold">
-          {t('checkin.question')}
-        </h2>
-        <BatteryGauge value={draft} />
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={draft}
-          onChange={(e) => setDraft(clampBattery(Number(e.target.value)))}
-          aria-label={t('checkin.sliderLabel')}
-          data-testid="battery-slider"
-          className="mt-4 w-full"
-          style={{ accentColor: getLevel(draft).color }}
-        />
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={!isDirty}
-          data-testid="save-checkin"
-          className="mt-4 w-full rounded-xl bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
-        >
-          {!isDirty ? `✓ ${t('checkin.saved')}` : hasCheckedIn ? t('checkin.update') : t('checkin.save')}
-        </button>
-      </section>
-
-      {!hasCheckedIn && (
-        <p className="text-center text-sm text-slate-600 dark:text-slate-300" data-testid="task-locked">
-          {t('task.locked')}
-        </p>
-      )}
-
-      {support && level && (
-        <>
-          <SafetyScreen />
-          <ComfortKit level={level.id} />
-        </>
-      )}
-
-      {ladderStep && !support && (
-        <p className="text-center text-sm font-medium" data-testid="time-budget">
-          {t(ladderStep.isCap ? 'today.budgetCap' : 'today.budget', { count: ladderStep.dailyMinutes })}
-        </p>
-      )}
-
-      {daily && (
-        <div className="space-y-4">
-          <TaskCard
-            heading={t('task.today')}
-            task={daily.main}
-            done={isTaskDone(state, todayKey, daily.main.id)}
-            cancelled={isTaskCancelled(state, todayKey, daily.main.id)}
-            onComplete={onComplete}
-            onCancel={onCancel}
-          />
-          <TaskCard
-            heading={t('task.recharge')}
-            task={daily.recharge}
-            done={isTaskDone(state, todayKey, daily.recharge.id)}
-            cancelled={isTaskCancelled(state, todayKey, daily.recharge.id)}
-            onComplete={onComplete}
-            onCancel={onCancel}
-          />
-          {stretch && (
-            <TaskCard
-              heading={t('task.stretch')}
-              task={stretch}
-              done={isTaskDone(state, todayKey, stretch.id)}
-              cancelled={isTaskCancelled(state, todayKey, stretch.id)}
-              onComplete={onCompleteStretch}
-              onCancel={onCancel}
+  const views: Record<Route, ReactNode> = {
+    today: (
+      <>
+          <section className={card} aria-labelledby="checkin-title">
+            <h2 id="checkin-title" className="mb-4 text-center font-semibold">
+              {t('checkin.question')}
+            </h2>
+            <BatteryGauge value={draft} />
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={draft}
+              onChange={(e) => setDraft(clampBattery(Number(e.target.value)))}
+              aria-label={t('checkin.sliderLabel')}
+              data-testid="battery-slider"
+              className="mt-4 w-full"
+              style={{ accentColor: getLevel(draft).color }}
+            />
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={!isDirty}
+              data-testid="save-checkin"
+              className="mt-4 w-full rounded-xl bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
+            >
+              {!isDirty ? `✓ ${t('checkin.saved')}` : hasCheckedIn ? t('checkin.update') : t('checkin.save')}
+            </button>
+          </section>
+          {!support && (
+            <SelfTest
+              result={getSelfTest(state, weekKey)}
+              trend={getSelfTestTrend(state, todayKey)}
+              onSubmit={(answers) => setState((s) => recordSelfTest(s, todayKey, answers))}
+              onUse={(value) => {
+                setDraft(value);
+                document.getElementById('checkin-title')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+              }}
             />
           )}
-          {weeklyTask && (
-            <div data-testid="weekly-card">
-              <TaskCard
-                heading={t('layers.weekly')}
-                hint={t('layers.weeklyHint')}
-                task={weeklyTask}
-                done={weeklyDone}
-                cancelled={weeklyCancelledDay !== null}
-                onComplete={onCompleteWeekly}
-                onCancel={(id) => setState((s) => toggleCancel(s, weeklyCancelledDay ?? todayKey, id))}
-                multiplier={WEEKLY_MULTIPLIER}
-                accent="#7c3aed"
-              />
-            </div>
+          {!hasCheckedIn && (
+            <p className="text-center text-sm text-slate-600 dark:text-slate-300" data-testid="task-locked">
+              {t('task.locked')}
+            </p>
           )}
-          {levelTask && (
-            <div data-testid="level-task-card">
-              <TaskCard
-                heading={t('layers.level')}
-                hint={t('layers.levelHint')}
-                task={levelTask}
-                done={state.levelTasksDone.includes(levelTask.levels[0])}
-                onComplete={onComplete}
-                accent={level?.color}
-              />
-            </div>
-          )}
-        </div>
-      )}
-
-      {progress && (
-        <section className={card} aria-labelledby="levelup-title" data-testid="level-progress">
-          {progress.next === null ? (
-            <p className="text-sm text-slate-600 dark:text-slate-300">{t('levelUp.top')}</p>
-          ) : (
+          {support && level && (
             <>
-              <h2 id="levelup-title" className="font-semibold">
-                {t('levelUp.title', { name: t(`levels.l${progress.next}`) })}
-              </h2>
-              <div
-                className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={progress.required}
-                aria-valuenow={progress.done}
-              >
-                <div
-                  className="h-full rounded-full bg-emerald-500 transition-all"
-                  style={{ width: `${(progress.done / progress.required) * 100}%` }}
-                />
-              </div>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300" data-testid="level-progress-text">
-                {progress.ready ? t('levelUp.ready') : t('levelUp.progress', { done: progress.done, required: progress.required })}
-              </p>
+              <SafetyScreen />
+              <ComfortKit level={level.id} />
             </>
           )}
-        </section>
-      )}
-
-      {level && !support && level.id >= 2 && <GrowthPanel level={level.id} report={growth} />}
-
-      <section className={`${card} grid grid-cols-3 gap-2 text-center`} data-testid="stats">
-        <div>
-          <p className="text-2xl font-bold tabular-nums" data-testid="stat-xp">
-            {state.xp}
-          </p>
-          <p className="text-xs uppercase text-slate-500 dark:text-slate-400">{t('stats.xp')}</p>
-        </div>
-        <div>
-          <p className="text-2xl font-bold tabular-nums" data-testid="stat-streak">
-            {t('stats.streakDays', { count: state.streak })}
-          </p>
-          <p className="text-xs uppercase text-slate-500 dark:text-slate-400">{t('stats.streak')}</p>
-        </div>
-        <div>
-          <p className="text-2xl font-bold tabular-nums">{t('stats.streakDays', { count: state.bestStreak })}</p>
-          <p className="text-xs uppercase text-slate-500 dark:text-slate-400">{t('stats.best')}</p>
-        </div>
-        <p className="col-span-3 text-xs text-slate-500 dark:text-slate-400">{t('stats.freezeHint')}</p>
-      </section>
-
-      <section className={card} aria-labelledby="badges-title">
-        <h2 id="badges-title" className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          {t('badges.title')}
-        </h2>
-        {badges.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-300">{t('badges.none')}</p>
-        ) : (
-          <ul className="flex flex-wrap gap-2" data-testid="badges">
-            {badges.map((b) => (
-              <li key={b} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-                {t(`badges.${b}`)}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className={card}>
-        <History points={getRecentCheckins(state, todayKey)} />
-      </section>
-
-      {!support && board.length > 0 && <TaskBoard entries={board} todayKey={todayKey} />}
-
-      <section className={`${card} space-y-3`}>
-        <button
-          type="button"
-          onClick={() => void onShare()}
-          disabled={!hasCheckedIn}
-          data-testid="share-button"
-          className="w-full rounded-xl border border-slate-300 px-4 py-3 font-semibold transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
-        >
-          {t('share.button')}
-        </button>
-        {!hasCheckedIn && <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t('share.needCheckin')}</p>}
-        {cardUrl && (
-          <figure className="space-y-2 text-center" data-testid="share-preview">
-            <img src={cardUrl} alt={t('share.previewAlt')} className="mx-auto w-48 rounded-xl shadow-md" />
-            <figcaption className="text-xs text-slate-500 dark:text-slate-400">{t('share.saveHint')}</figcaption>
-            <div className="flex justify-center gap-4 text-sm font-medium">
-              <a href={cardUrl} download={`social-battery-${todayKey}.png`} className="text-sky-700 underline-offset-4 hover:underline dark:text-sky-400" data-testid="share-download">
-                {t('share.download')}
-              </a>
-              <button type="button" onClick={() => replaceCardUrl(null)} className="text-slate-600 underline-offset-4 hover:underline dark:text-slate-300">
-                {t('share.close')}
-              </button>
+          {ladderStep && !support && (
+            <p className="text-center text-sm font-medium" data-testid="time-budget">
+              {t(ladderStep.isCap ? 'today.budgetCap' : 'today.budget', { count: ladderStep.dailyMinutes })}
+            </p>
+          )}
+          {daily && (
+            <div className="space-y-4">
+              <TaskCard
+                heading={t('task.today')}
+                task={daily.main}
+                done={isTaskDone(state, todayKey, daily.main.id)}
+                cancelled={isTaskCancelled(state, todayKey, daily.main.id)}
+                onComplete={onComplete}
+                onCancel={onCancel}
+              />
+              <TaskCard
+                heading={t('task.recharge')}
+                task={daily.recharge}
+                done={isTaskDone(state, todayKey, daily.recharge.id)}
+                cancelled={isTaskCancelled(state, todayKey, daily.recharge.id)}
+                onComplete={onComplete}
+                onCancel={onCancel}
+              />
+              {stretch && (
+                <TaskCard
+                  heading={t('task.stretch')}
+                  task={stretch}
+                  done={isTaskDone(state, todayKey, stretch.id)}
+                  cancelled={isTaskCancelled(state, todayKey, stretch.id)}
+                  onComplete={onCompleteStretch}
+                  onCancel={onCancel}
+                />
+              )}
+              {weeklyTask && (
+                <div data-testid="weekly-card">
+                  <TaskCard
+                    heading={t('layers.weekly')}
+                    hint={t('layers.weeklyHint')}
+                    task={weeklyTask}
+                    done={weeklyDone}
+                    cancelled={weeklyCancelledDay !== null}
+                    onComplete={onCompleteWeekly}
+                    onCancel={(id) => setState((s) => toggleCancel(s, weeklyCancelledDay ?? todayKey, id))}
+                    multiplier={WEEKLY_MULTIPLIER}
+                    accent="#7c3aed"
+                  />
+                </div>
+              )}
+              {levelTask && (
+                <div data-testid="level-task-card">
+                  <TaskCard
+                    heading={t('layers.level')}
+                    hint={t('layers.levelHint')}
+                    task={levelTask}
+                    done={state.levelTasksDone.includes(levelTask.levels[0])}
+                    onComplete={onComplete}
+                    accent={level?.color}
+                  />
+                </div>
+              )}
             </div>
-          </figure>
-        )}
-      </section>
-
-      {level && !support && (
+          )}
+          {progress && (
+            <section className={card} aria-labelledby="levelup-title" data-testid="level-progress">
+              {progress.next === null ? (
+                <p className="text-sm text-slate-600 dark:text-slate-300">{t('levelUp.top')}</p>
+              ) : (
+                <>
+                  <h2 id="levelup-title" className="font-semibold">
+                    {t('levelUp.title', { name: t(`levels.l${progress.next}`) })}
+                  </h2>
+                  <div
+                    className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={progress.required}
+                    aria-valuenow={progress.done}
+                  >
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      style={{ width: `${(progress.done / progress.required) * 100}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300" data-testid="level-progress-text">
+                    {progress.ready ? t('levelUp.ready') : t('levelUp.progress', { done: progress.done, required: progress.required })}
+                  </p>
+                </>
+              )}
+            </section>
+          )}
+          <section className={`${card} space-y-3`}>
+            <button
+              type="button"
+              onClick={() => void onShare()}
+              disabled={!hasCheckedIn}
+              data-testid="share-button"
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 font-semibold transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+            >
+              {t('share.button')}
+            </button>
+            {!hasCheckedIn && <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t('share.needCheckin')}</p>}
+            {cardUrl && (
+              <figure className="space-y-2 text-center" data-testid="share-preview">
+                <img src={cardUrl} alt={t('share.previewAlt')} className="mx-auto w-48 rounded-xl shadow-md" />
+                <figcaption className="text-xs text-slate-500 dark:text-slate-400">{t('share.saveHint')}</figcaption>
+                <div className="flex justify-center gap-4 text-sm font-medium">
+                  <a href={cardUrl} download={`social-battery-${todayKey}.png`} className="text-sky-700 underline-offset-4 hover:underline dark:text-sky-400" data-testid="share-download">
+                    {t('share.download')}
+                  </a>
+                  <button type="button" onClick={() => replaceCardUrl(null)} className="text-slate-600 underline-offset-4 hover:underline dark:text-slate-300">
+                    {t('share.close')}
+                  </button>
+                </div>
+              </figure>
+            )}
+          </section>
+      </>
+    ),
+    progress: locked ?? (
+      <>
+        <PageTitle>{t('nav.progress')}</PageTitle>
+          {level && level.id >= 2 && <GrowthPanel level={level.id} report={growth} />}
+          <section className={`${card} grid grid-cols-3 gap-2 text-center`} data-testid="stats">
+            <div>
+              <p className="text-2xl font-bold tabular-nums" data-testid="stat-xp">
+                {state.xp}
+              </p>
+              <p className="text-xs uppercase text-slate-500 dark:text-slate-400">{t('stats.xp')}</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold tabular-nums" data-testid="stat-streak">
+                {t('stats.streakDays', { count: state.streak })}
+              </p>
+              <p className="text-xs uppercase text-slate-500 dark:text-slate-400">{t('stats.streak')}</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold tabular-nums">{t('stats.streakDays', { count: state.bestStreak })}</p>
+              <p className="text-xs uppercase text-slate-500 dark:text-slate-400">{t('stats.best')}</p>
+            </div>
+            <p className="col-span-3 text-xs text-slate-500 dark:text-slate-400">{t('stats.freezeHint')}</p>
+          </section>
+          <section className={card} aria-labelledby="badges-title">
+            <h2 id="badges-title" className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              {t('badges.title')}
+            </h2>
+            {badges.length === 0 ? (
+              <p className="text-sm text-slate-600 dark:text-slate-300">{t('badges.none')}</p>
+            ) : (
+              <ul className="flex flex-wrap gap-2" data-testid="badges">
+                {badges.map((b) => (
+                  <li key={b} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                    {t(`badges.${b}`)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className={card}>
+            <History points={getRecentCheckins(state, todayKey)} />
+          </section>
+          {board.length > 0 && <TaskBoard entries={board} todayKey={todayKey} />}
+      </>
+    ),
+    plan:
+      locked ??
+      (level && (
         <>
+          <PageTitle>{t('nav.plan')}</PageTitle>
           <AscentPlan current={level.id} todayKey={todayKey} />
           <LevelMap current={level.id} unlocked={unlocked} custom={customTasks} />
-          <SuggestTask
-            defaultLevel={level.id}
-            todayKey={todayKey}
-            existing={state.customTasks}
-            onAdd={(task) => setState((s) => addCustomTask(s, task))}
-            onRemove={(id) => setState((s) => removeCustomTask(s, id))}
-          />
         </>
-      )}
+      )),
+    community: (
+      <>
+        <PageTitle intro={t('nav.desc.community')}>{t('nav.community')}</PageTitle>
+        {locked ??
+          (level && (
+            <>
+              <SuggestTask
+                defaultLevel={level.id}
+                todayKey={todayKey}
+                existing={state.customTasks}
+                onAdd={(task) => setState((s) => addCustomTask(s, task))}
+                onRemove={(id) => setState((s) => removeCustomTask(s, id))}
+              />
+            </>
+          ))}
+      </>
+    ),
+    data: (
+      <>
+        <PageTitle intro={t('nav.desc.data')}>{t('nav.data')}</PageTitle>
+          <DataPanel state={state} todayKey={todayKey} saveReport={saveReport} onImport={(next) => setState(() => next)} />
+          <section className={`${card} text-center text-xs text-slate-500 dark:text-slate-400`}>
+            <button type="button" onClick={onReset} data-testid="reset" className="underline underline-offset-4">
+              {confirmReset ? t('reset.confirm') : t('reset.button')}
+            </button>
+          </section>
+      </>
+    ),
+    guide: <Guide />,
+    faq: <Faq />,
+    credits: <Credits />,
+    demo: <Demo isEmpty={isEmptyState(state)} onLoadSample={onLoadSample} />,
+  };
 
-      <DataPanel state={state} todayKey={todayKey} saveReport={saveReport} onImport={(next) => setState(() => next)} />
-
-      <footer className="space-y-3 pb-6 text-center text-xs text-slate-500 dark:text-slate-400">
-        <p>{t('app.disclaimer')}</p>
-        <button type="button" onClick={onReset} data-testid="reset" className="underline underline-offset-4">
-          {confirmReset ? t('reset.confirm') : t('reset.button')}
-        </button>
-      </footer>
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <Header route={route} onNavigate={navigate} menuOpen={menuOpen} onMenuOpenChange={setMenuOpen} />
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 py-6 focus:outline-none" data-testid={`view-${route}`}>
+        {views[route]}
+      </main>
+      <div className="pb-16 md:pb-0">
+        <Footer onNavigate={navigate} year={now().getFullYear()} />
+      </div>
+      <BottomNav route={route} onNavigate={navigate} menuOpen={menuOpen} onMore={() => setMenuOpen((o) => !o)} />
     </div>
   );
 }

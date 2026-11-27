@@ -2,6 +2,7 @@
 import { buildBoard, countByStatus, type BoardEntry } from '../domain/board';
 import { getLevel, type LevelId } from '../domain/levels';
 import { customTasksAsTasks, isDateKey, type ProgressState } from '../domain/progress';
+import { latestSelfTest } from '../domain/selfTest';
 
 /** Translation function shape (react-i18next `t`), kept minimal for testability. */
 export type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -41,6 +42,7 @@ export const buildReport = (state: ProgressState, t: Translate, language: string
   const current = typeof lastValue === 'number' ? getLevel(lastValue).id : null;
   const board = buildBoard(state, todayKey, current, customTasksAsTasks(state));
   const counts = countByStatus(board);
+  const selfTest = latestSelfTest(state);
 
   const checkins = Object.keys(state.checkins)
     .filter(isDateKey)
@@ -62,6 +64,7 @@ export const buildReport = (state: ProgressState, t: Translate, language: string
       [t('board.status.todo'), String(counts.todo)],
       [t('board.status.cancelled'), String(counts.cancelled)],
       [t('board.status.missed'), String(counts.missed)],
+      [t('report.selfTest'), selfTest ? `${selfTest.weekKey} · ${selfTest.suggested}%` : '–'],
     ],
     checkinsTitle: t('report.checkinsTitle'),
     checkinHeaders: [t('report.date'), t('report.battery'), t('report.level')],

@@ -29,6 +29,8 @@ export interface ProgressState {
   weekly: Record<string, string>;
   /** Levels whose level task is done. */
   levelTasksDone: number[];
+  /** Monday dateKey → that week's self-test answers and suggested battery. */
+  selfTests: Record<string, { answers: number[]; suggested: number }>;
   /** Epoch ms of the last change; picks the newer copy between cookie and local storage. */
   savedAt: number;
 }
@@ -52,6 +54,7 @@ export const createInitialState = (): ProgressState => ({
   assigned: {},
   weekly: {},
   levelTasksDone: [],
+  selfTests: {},
   savedAt: 0,
 });
 

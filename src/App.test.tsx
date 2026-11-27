@@ -10,6 +10,17 @@ const NOW = () => new Date(2026, 10, 27, 12, 0, 0);
 const setBattery = (value: number) =>
   fireEvent.change(screen.getByTestId('battery-slider'), { target: { value: String(value) } });
 
+/** Navigates like a person: the bottom bar when the page is there, otherwise the menu. */
+const go = (route: string) => {
+  const direct = screen.queryByTestId(`bnav-${route}`);
+  if (direct) {
+    fireEvent.click(direct);
+    return;
+  }
+  fireEvent.click(screen.getByTestId('menu-toggle'));
+  fireEvent.click(screen.getByTestId(`menu-${route}`));
+};
+
 describe('App', () => {
   it('locks tasks until the first check-in', () => {
     render(<App now={NOW} />);
@@ -48,10 +59,11 @@ describe('App', () => {
     expect(screen.getByText('Today’s task')).toBeInTheDocument();
     expect(screen.getByText('Recharge step')).toBeInTheDocument();
     expect(screen.getByTestId('save-checkin')).toHaveTextContent('Saved for today');
-    expect(screen.getByTestId('stat-streak')).toHaveTextContent('1 day');
 
     const buttons = screen.getAllByRole('button', { name: 'Mark as done' });
     fireEvent.click(buttons[1]); // recharge step: 5 XP
+    go('progress');
+    expect(screen.getByTestId('stat-streak')).toHaveTextContent('1 day');
     expect(screen.getByTestId('stat-xp')).toHaveTextContent('5');
     expect(screen.getByTestId('badges')).toHaveTextContent('First Step');
 
@@ -71,10 +83,12 @@ describe('App', () => {
     render(<App now={NOW} />);
     setBattery(60);
     fireEvent.click(screen.getByTestId('save-checkin'));
-    fireEvent.click(screen.getByTestId('reset'));
     expect(screen.queryByTestId('task-locked')).not.toBeInTheDocument();
+    go('data');
+    fireEvent.click(screen.getByTestId('reset'));
     expect(screen.getByTestId('reset')).toHaveTextContent('Tap again');
     fireEvent.click(screen.getByTestId('reset'));
+    go('today');
     expect(screen.getByTestId('task-locked')).toBeInTheDocument();
     expect(localStorage.getItem(STORAGE_KEY)).toContain('"checkins":{}');
   });
@@ -110,6 +124,7 @@ describe('App level up', () => {
 
     const stretchCard = screen.getByText('Stretch task · next level').closest('article')!;
     fireEvent.click(stretchCard.querySelector('button')!);
+    go('progress');
     expect(screen.getByTestId('badges')).toHaveTextContent('Level Up');
   });
 });
@@ -142,6 +157,7 @@ describe('App ladder, plan and comfort kit', () => {
     setBattery(40);
     fireEvent.click(screen.getByTestId('save-checkin'));
     expect(screen.getByTestId('time-budget')).toHaveTextContent('Today’s time: 30 min');
+    go('plan');
     expect(screen.getByTestId('plan-3')).toHaveAttribute('data-status', 'current');
     expect(screen.getByTestId('plan-2')).toHaveAttribute('data-status', 'done');
     expect(screen.getByTestId('plan-total')).toHaveTextContent('About 13 weeks');
@@ -163,9 +179,12 @@ describe('App ladder, plan and comfort kit', () => {
     setBattery(40);
     fireEvent.click(screen.getByTestId('save-checkin'));
     fireEvent.click(screen.getAllByRole('button', { name: 'Mark as done' })[0]);
+    go('plan');
     expect(screen.getByTestId('level-4')).toHaveAttribute('data-locked', 'true');
+    go('today');
     const stretchCard = screen.getByText('Stretch task · next level').closest('article')!;
     fireEvent.click(stretchCard.querySelector('button')!);
+    go('plan');
     expect(screen.getByTestId('level-4')).toHaveAttribute('data-locked', 'false');
     expect(screen.getByTestId('level-5')).toHaveAttribute('data-locked', 'true');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).unlockedLevel).toBe(4);
@@ -177,6 +196,7 @@ describe('App level map with the larger pool', () => {
     render(<App now={NOW} />);
     setBattery(60);
     fireEvent.click(screen.getByTestId('save-checkin'));
+    go('plan');
     const list = () => screen.getByTestId('level-4-tasks').querySelectorAll('li');
     expect(list()).toHaveLength(6);
     fireEvent.click(screen.getByTestId('level-4-toggle'));
@@ -190,12 +210,14 @@ describe('App task suggestions', () => {
     render(<App now={NOW} />);
     setBattery(40);
     fireEvent.click(screen.getByTestId('save-checkin'));
+    go('community');
     fireEvent.change(screen.getByTestId('suggest-text'), { target: { value: 'Ask a colleague how their weekend was.' } });
     fireEvent.click(screen.getByTestId('suggest-add'));
 
     expect(screen.getByTestId('suggest-added')).toHaveTextContent('Added to your L3 tasks.');
     expect(screen.getByTestId('suggest-github').getAttribute('href')).toContain('/issues/new?template=task_suggestion.yml');
     expect(screen.getByTestId('suggest-mine')).toHaveTextContent('Ask a colleague how their weekend was.');
+    go('plan');
     expect(screen.getByTestId('level-3-tasks')).toHaveTextContent('Ask a colleague how their weekend was.');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).customTasks).toHaveLength(1);
   });
@@ -204,6 +226,7 @@ describe('App task suggestions', () => {
     render(<App now={NOW} />);
     setBattery(40);
     fireEvent.click(screen.getByTestId('save-checkin'));
+    go('community');
     fireEvent.change(screen.getByTestId('suggest-text'), { target: { value: 'Go to www.spam.example now' } });
     fireEvent.click(screen.getByTestId('suggest-add'));
     expect(screen.getByTestId('suggest-error')).toHaveTextContent('Links aren’t allowed');
@@ -235,22 +258,26 @@ describe('App task layers, board, growth and data', () => {
 
   it('cancels and restores a task, and the board shows it colour-coded', async () => {
     checkIn(40);
-    const card = screen.getByText('Recharge step').closest('article')!;
-    fireEvent.click(card.querySelector('[data-testid^="cancel-"]')!);
-    expect(card).toHaveAttribute('data-status', 'cancelled');
-    expect(card).toHaveTextContent('Cancelled: no XP, no penalty.');
+    const card = () => screen.getByText('Recharge step').closest('article')!;
+    fireEvent.click(card().querySelector('[data-testid^="cancel-"]')!);
+    expect(card()).toHaveAttribute('data-status', 'cancelled');
+    expect(card()).toHaveTextContent('Cancelled: no XP, no penalty.');
+    go('progress');
     const list = screen.getByTestId('board-list');
     expect(list.querySelectorAll('[data-status="cancelled"]')).toHaveLength(1);
     expect(screen.getByTestId('count-cancelled')).toHaveTextContent('1');
 
-    fireEvent.click(card.querySelector('[data-testid^="cancel-"]')!);
-    expect(card).toHaveAttribute('data-status', 'todo');
+    go('today');
+    fireEvent.click(card().querySelector('[data-testid^="cancel-"]')!);
+    expect(card()).toHaveAttribute('data-status', 'todo');
+    go('progress');
     expect(screen.getByTestId('count-cancelled')).toHaveTextContent('0');
   });
 
   it('filters the board by status', () => {
     checkIn(40);
     fireEvent.click(screen.getAllByRole('button', { name: 'Mark as done' })[0]);
+    go('progress');
     expect(screen.getByTestId('count-done')).toHaveTextContent('1');
     fireEvent.click(screen.getByTestId('filter-status-todo'));
     const items = screen.getByTestId('board-list').querySelectorAll('li');
@@ -261,6 +288,7 @@ describe('App task layers, board, growth and data', () => {
 
   it('shows the growth panel with day, status and the strategy infographic', () => {
     checkIn(40);
+    go('progress');
     expect(screen.getByTestId('growth-day')).toHaveTextContent('Day 1 of 14');
     expect(screen.getByTestId('growth-status')).toHaveAttribute('data-status', 'ahead');
     expect(screen.getByTestId('growth-strategy')).toHaveTextContent('L2 · Shell');
@@ -269,9 +297,12 @@ describe('App task layers, board, growth and data', () => {
 
   it('hides board and growth in the support phase', () => {
     checkIn(8);
+    expect(screen.queryByTestId('weekly-card')).not.toBeInTheDocument();
+    go('progress');
+    expect(screen.getByTestId('locked-support')).toBeInTheDocument();
     expect(screen.queryByTestId('task-board')).not.toBeInTheDocument();
     expect(screen.queryByTestId('growth-panel')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('weekly-card')).not.toBeInTheDocument();
+    go('data');
     expect(screen.getByTestId('data-panel')).toBeInTheDocument();
   });
 
@@ -280,22 +311,115 @@ describe('App task layers, board, growth and data', () => {
     const { applyCheckin, createInitialState } = await import('./domain/progress');
     const backup = toJson({ ...applyCheckin(createInitialState(), '2026-11-27', 77), xp: 999 });
     render(<App now={NOW} />);
+    go('data');
     const file = new File([backup], 'backup.json', { type: 'application/json' });
     await act(async () => {
       fireEvent.change(screen.getByTestId('import-input'), { target: { files: [file] } });
     });
     await screen.findByTestId('import-confirm');
     fireEvent.click(screen.getByTestId('import-yes'));
-    expect(screen.getByTestId('stat-xp')).toHaveTextContent('999');
     expect(screen.getByTestId('data-message')).toHaveTextContent('Imported');
+    go('progress');
+    expect(screen.getByTestId('stat-xp')).toHaveTextContent('999');
   });
 
   it('shows a clear error for a broken file', async () => {
     render(<App now={NOW} />);
+    go('data');
     const file = new File(['not a backup'], 'x.sbctdz');
     await act(async () => {
       fireEvent.change(screen.getByTestId('import-input'), { target: { files: [file] } });
     });
     expect(await screen.findByTestId('data-message')).toHaveTextContent('isn’t a Social Battery Challenge backup');
+  });
+
+  it('weekly self-test suggests a value and only moves the slider', () => {
+    render(<App now={NOW} />);
+    const submit = screen.getByTestId('selftest-submit');
+    expect(submit).toBeDisabled();
+    for (const q of ['energy', 'reach_out', 'speak_up', 'be_seen', 'recover']) {
+      fireEvent.click(screen.getByTestId(`selftest-q-${q}`).querySelectorAll('input')[2]);
+    }
+    fireEvent.click(submit);
+    expect(screen.getByTestId('selftest-result')).toHaveTextContent('Suggested battery: 55%');
+    fireEvent.click(screen.getByTestId('selftest-use'));
+    expect(screen.getByTestId('battery-slider')).toHaveValue('55');
+    // Nothing is checked in until the person saves.
+    expect(screen.getByTestId('task-locked')).toBeInTheDocument();
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    expect(stored.selfTests['2026-11-23'].suggested).toBe(55);
+    expect(stored.checkins).toEqual({});
+  });
+
+  it('hides the self-test in support mode', () => {
+    render(<App now={NOW} />);
+    setBattery(8);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+    expect(screen.queryByTestId('self-test')).not.toBeInTheDocument();
+  });
+});
+
+describe('App shell', () => {
+  it('opens the mega menu, navigates and closes it', () => {
+    render(<App now={NOW} />);
+    fireEvent.click(screen.getByTestId('menu-toggle'));
+    const menu = screen.getByTestId('mega-menu');
+    expect(menu).toHaveTextContent('Your challenge');
+    expect(menu).toHaveTextContent('Help');
+    fireEvent.click(screen.getByTestId('menu-faq'));
+    expect(screen.queryByTestId('mega-menu')).not.toBeInTheDocument();
+    expect(screen.getByTestId('faq-page')).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/faq');
+  });
+
+  it('closes the menu with Escape', () => {
+    render(<App now={NOW} />);
+    fireEvent.click(screen.getByTestId('bnav-more'));
+    expect(screen.getByTestId('mega-menu')).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('mega-menu')).not.toBeInTheDocument();
+  });
+
+  it('opens a page from the URL hash', () => {
+    window.history.replaceState(null, '', '/#/credits');
+    render(<App now={NOW} />);
+    expect(screen.getByTestId('credits-maker')).toHaveTextContent('Hüseyin Bayer');
+  });
+
+  it('shows the guide and contact details in the footer', () => {
+    render(<App now={NOW} />);
+    go('guide');
+    expect(screen.getByTestId('guide-page').querySelectorAll('ol > li')).toHaveLength(8);
+    expect(screen.getByTestId('contact-email')).toHaveAttribute('href', 'mailto:izmgamestudios@gmail.com');
+    expect(screen.getByTestId('contact-phone')).toHaveAttribute('href', 'tel:+905417709205');
+    expect(screen.getByTestId('contact-linkedin')).toHaveAttribute('href', 'https://www.linkedin.com/in/huseyin-bayer-izmgamestudios');
+  });
+
+  it('asks for a check-in before Plan', () => {
+    render(<App now={NOW} />);
+    go('plan');
+    expect(screen.getByTestId('locked-checkin')).toBeInTheDocument();
+  });
+
+  it('loads sample data from the demo page, confirming before overwrite', () => {
+    render(<App now={NOW} />);
+    setBattery(70);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+    go('demo');
+    expect(screen.getByTestId('demo-open')).toHaveAttribute('href', 'https://izmgamestudios.github.io/social-battery-challenge/');
+    fireEvent.click(screen.getByTestId('demo-load'));
+    fireEvent.click(screen.getByTestId('demo-confirm'));
+    expect(screen.getByTestId('demo-loaded')).toBeInTheDocument();
+    go('progress');
+    expect(Number(screen.getByTestId('stat-xp').textContent)).toBeGreaterThan(50);
+    expect(screen.getByTestId('board-list').querySelectorAll('[data-status="cancelled"]').length).toBeGreaterThan(0);
+  });
+
+  it('shows FAQ and credits in Turkish', async () => {
+    render(<App now={NOW} />);
+    await act(async () => { await i18n.changeLanguage('tr'); });
+    go('faq');
+    expect(screen.getByTestId('page-title')).toHaveTextContent('Sık sorulan sorular');
+    expect(screen.getAllByTestId('faq-item')).toHaveLength(10);
   });
 });

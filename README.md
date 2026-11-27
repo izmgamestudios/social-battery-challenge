@@ -1,6 +1,23 @@
 # Social Battery Challenge
 
+[![Live demo](https://img.shields.io/badge/demo-live-0ea5e9)](https://izmgamestudios.github.io/social-battery-challenge/)
+[![CI](https://github.com/izmgamestudios/social-battery-challenge/actions/workflows/ci.yml/badge.svg)](https://github.com/izmgamestudios/social-battery-challenge/actions/workflows/ci.yml)
+[![Pages](https://github.com/izmgamestudios/social-battery-challenge/actions/workflows/pages.yml/badge.svg)](https://github.com/izmgamestudios/social-battery-challenge/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
+
 A daily, level-based social skills practice app. One honest check-in, one small step, every day.
+
+**▶ Live demo: [izmgamestudios.github.io/social-battery-challenge](https://izmgamestudios.github.io/social-battery-challenge/)** · open **Demo → Load sample data** to explore with three weeks of example progress.
+
+<p align="center">
+  <img src="docs/media/demo.gif" alt="20-second walkthrough: check in, finish a task, load sample data, open Progress, Plan and the menu" width="300">
+</p>
+
+| Today | Progress | Plan | Menu |
+| --- | --- | --- | --- |
+| <img src="docs/media/mobile-today.png" alt="Today: weekly check and today's tasks" width="180"> | <img src="docs/media/mobile-progress.png" alt="Progress: growth chart against the level plan" width="180"> | <img src="docs/media/mobile-plan.png" alt="Plan: ascent calendar with daily time budget" width="180"> | <img src="docs/media/mobile-menu.png" alt="Mobile menu with all sections" width="180"> |
+
+<img src="docs/media/desktop-menu.png" alt="Desktop header with the mega menu open" width="720">
 
 English first, Turkish as the second language (Türkiye is the pilot region). MIT licensed.
 
@@ -20,6 +37,10 @@ English first, Turkish as the second language (Türkiye is the pilot region). MI
 | Task layers | Every day: a day task and a recharge step. Every week: one bigger *task of the week* (double XP). Every level: one *level task* milestone (100 XP) |
 | Task board | Every task you were given, colour-coded as done / to do / cancelled / missed, with filters (status, kind, period), a status donut and a 6-week chart. Cancel a task any time: no XP, no penalty |
 | Growth strategy | Per-level targets (days, points, pace, weekly milestones, task-completion target) and a chart of your position in the level against the plan, with a ±15 on-track band |
+| Weekly check | Five non-clinical questions about the past week suggest a battery value (15–95 %). It never places anyone in the support range and only moves the slider; the person decides. 4-week trend |
+| Navigation | Hash routes (`#/today`, `#/progress`, `#/plan`, `#/community`, `#/data`, `#/guide`, `#/faq`, `#/credits`, `#/demo`), a header mega menu on desktop, a bottom tab bar on phones, and a footer with contact details |
+| Guide, FAQ, Credits | Step-by-step guide, 10 FAQs and credits for the maker, the studies behind the comfort kit and the open-source stack (EN + TR) |
+| Demo | Links to the live GitHub Pages build and loads three weeks of sample data built with the real rules |
 | Progress | XP, streak (one missed day a week is forgiven), badges, 7-day chart, 9:16 share card |
 | Import / export | Own backup format **.sbctdz** (deflate-compressed, SHA-256 checksum) and JSON restore everything; CSV, Excel (.xlsx), PDF, Word (.docx), HTML, Markdown and TXT are reports. All built in the browser with no extra libraries |
 | Privacy and storage | No backend, no database, no accounts, no tracking. Progress is stored in first-party cookies (compressed, split into ≤2 chunks of 3.8 KB, SameSite=Lax, 400-day lifetime) with a localStorage copy as backup when cookies are blocked or full |
@@ -43,9 +64,11 @@ npm run build      # typecheck + one self-contained file: dist/index.html
 src/
   domain/       pure logic: levels, tasks, progress, level-up, ladder, growth, board, today's plan, comfort kit, custom tasks, cookie storage
   export/       .sbctdz, JSON, CSV, XLSX, DOCX, PDF, HTML, MD, TXT writers (zip and pdf hand-built)
-  components/   React UI
+  components/   React UI (layout/: header mega menu, bottom nav, footer)
+  pages/        Guide, FAQ, Credits, Demo
+  routes.ts     hash router
   i18n/         i18next setup, en.ts (source) and tr.ts (type-checked against en)
-  config.ts     REPO_URL used by the "suggest a task" link
+  config.ts     REPO_URL, DEMO_URL and the maker's contact details
 docs/           roadmap, sprint backlog
 scripts/        create-backlog.mjs: creates labels, milestones and issues on GitHub
 ```
@@ -59,6 +82,8 @@ Contributions are welcome: code, translations and especially **task ideas**.
 - **Safety:** every task and every text near the support screen follows [SAFETY.md](SAFETY.md).
 - **Roadmap:** see [docs/ROADMAP.md](docs/ROADMAP.md).
 
+Maintainers: suggestions are triaged as described in [docs/TRIAGE.md](docs/TRIAGE.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Türkçe
@@ -66,6 +91,13 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [S
 **Sosyal Pil Challenge**, seviye tabanlı günlük bir sosyal beceri antrenmanıdır; terapi değildir. Her gün sosyal pil yüzdeni girersin, seviyene göre bir görev ve bir şarj adımı alırsın. Pil %15'in altındaysa görev yerine destek kaynakları (112, MHRS) ve kanıta dayalı küçük rahatlama adımları gösterilir. Veriler sadece kendi tarayıcında kalır.
 
 Katkı vermek için: uygulamadaki **Görev öner** formunu kullan veya [GitHub'da görev öner](https://github.com/izmgamestudios/social-battery-challenge/issues/new?template=task_suggestion.yml). Kod katkısı için [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Canlı demo: [izmgamestudios.github.io/social-battery-challenge](https://izmgamestudios.github.io/social-battery-challenge/). Uygulamada **Demo → Örnek veriyi yükle** ile üç haftalık örnek ilerlemeyle gezebilirsin. **Rehber**, **SSS** ve **Emeği geçenler** sayfaları Türkçe de var.
+
+## Contact
+
+**Hüseyin Bayer** · IZM Game Studios
+[LinkedIn](https://www.linkedin.com/in/huseyin-bayer-izmgamestudios) · [izmgamestudios@gmail.com](mailto:izmgamestudios@gmail.com) · [0541 770 92 05](tel:+905417709205)
 
 ## License
 
