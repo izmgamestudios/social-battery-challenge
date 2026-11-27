@@ -19,7 +19,7 @@ Six one-week sprints from open-source launch to v1.0. Each sprint is a GitHub mi
   Push the initial commit, require CI to pass and one review before merge.
 - [x] **Enable GitHub Pages and publish the demo** · `infra`  
   Turn on Pages (source: GitHub Actions) so `pages.yml` deploys `dist/` on every push to main.
-- [ ] **Release v0.1.0 with changelog** · `infra`  
+- [x] **Release v0.1.0 with changelog** · `infra`  
   Tag the first release and write a short changelog (features, safety model, known limits).
 - [x] **Add screenshots and a 20-second demo GIF to README** · `community`, `good first issue`  
   People decide in seconds; show the check-in, a task and the level map.
