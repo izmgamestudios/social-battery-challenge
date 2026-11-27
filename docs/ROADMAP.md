@@ -30,15 +30,15 @@ Six one-week sprints from open-source launch to v1.0. Each sprint is a GitHub mi
 
 **Week 2.** Turn accepted community suggestions into built-in tasks within a week, with credit.
 
-- [ ] **Credit community authors in the app** · `community`, `enhancement`  
+- [x] **Credit community authors in the app** · `community`, `enhancement`  
   Accepted tasks keep a `suggestedBy` GitHub handle and show a small credit line on the task card.
-- [ ] **Task of the week** · `community`, `content`  
+- [x] **Task of the week** · `community`, `content`  
   Highlight one accepted community task each week on the home screen and in the Sunday video.
-- [ ] **Import tasks from a JSON file** · `enhancement`  
+- [x] **Import tasks from a JSON file** · `enhancement`  
   Let contributors add task packs (`tasks/*.json`) instead of editing TypeScript, validated at build time.
-- [ ] **Moderation SLA and suggestion dashboard** · `community`  
+- [x] **Moderation SLA and suggestion dashboard** · `community`  
   Weekly review of open suggestions; target: reply within 7 days.
-- [ ] **Expand the in-app blocklist with reviewer feedback** · `safety`  
+- [x] **Expand the in-app blocklist with reviewer feedback** · `safety`  
   Keep the device-side filter in sync with what reviewers decline most often.
 
 ## Sprint 3 · Weekly self-test and insights

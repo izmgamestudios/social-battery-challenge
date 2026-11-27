@@ -111,6 +111,7 @@ export function TaskBoard({ entries, todayKey }: Props) {
             <li
               key={e.key}
               data-status={e.status}
+              data-kind={e.kind}
               className="flex items-start gap-3 rounded-xl border-s-4 bg-slate-50 p-3 text-sm dark:bg-slate-800/60"
               style={{ borderInlineStartColor: STATUS_COLORS[e.status] }}
             >

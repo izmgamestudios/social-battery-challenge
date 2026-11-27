@@ -12,10 +12,10 @@ import {
 import { findTask, getLevelTask, LEVEL_TASKS, taskXp, WEEKLY_MULTIPLIER, type Task } from './tasks';
 
 export type BoardStatus = 'done' | 'todo' | 'cancelled' | 'missed';
-export type BoardKind = 'daily' | 'recharge' | 'stretch' | 'weekly' | 'level';
+export type BoardKind = 'daily' | 'recharge' | 'stretch' | 'weekly' | 'pick' | 'level';
 
 export const BOARD_STATUSES: readonly BoardStatus[] = ['done', 'todo', 'cancelled', 'missed'];
-export const BOARD_KINDS: readonly BoardKind[] = ['daily', 'recharge', 'stretch', 'weekly', 'level'];
+export const BOARD_KINDS: readonly BoardKind[] = ['daily', 'recharge', 'stretch', 'weekly', 'pick', 'level'];
 
 export interface BoardEntry {
   key: string;
@@ -66,19 +66,23 @@ export const buildBoard = (
   }
 
   const thisWeek = weekStartKey(todayKey);
-  for (const [weekKey, id] of Object.entries(state.weekly)) {
-    const task = findTask(id, custom);
-    if (!task || !isDateKey(weekKey)) continue;
-    const days = Array.from({ length: 7 }, (_, i) => addDays(weekKey, i));
-    const status: BoardStatus = isDoneInWeek(state, weekKey, id)
-      ? 'done'
-      : days.some((d) => isTaskCancelled(state, d, id))
-        ? 'cancelled'
-        : weekKey >= thisWeek
-          ? 'todo'
-          : 'missed';
-    entries.push({ key: `${weekKey}:weekly:${id}`, kind: 'weekly', task, dateKey: weekKey, level: (task.levels[0] ?? null) as LevelId | null, status, xp: taskXp(task) * WEEKLY_MULTIPLIER });
-  }
+  const addWeekly = (source: Record<string, string>, kind: 'weekly' | 'pick', multiplier: number) => {
+    for (const [weekKey, id] of Object.entries(source)) {
+      const task = findTask(id, custom);
+      if (!task || !isDateKey(weekKey)) continue;
+      const days = Array.from({ length: 7 }, (_, i) => addDays(weekKey, i));
+      const status: BoardStatus = isDoneInWeek(state, weekKey, id)
+        ? 'done'
+        : days.some((d) => isTaskCancelled(state, d, id))
+          ? 'cancelled'
+          : weekKey >= thisWeek
+            ? 'todo'
+            : 'missed';
+      entries.push({ key: `${weekKey}:${kind}:${id}`, kind, task, dateKey: weekKey, level: (task.levels[0] ?? null) as LevelId | null, status, xp: taskXp(task) * multiplier });
+    }
+  };
+  addWeekly(state.weekly, 'weekly', WEEKLY_MULTIPLIER);
+  addWeekly(state.picks, 'pick', 1);
 
   const levelTasks = new Map<string, Task>();
   for (const level of state.levelTasksDone) {

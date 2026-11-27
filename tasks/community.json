@@ -1,0 +1,78 @@
+{
+  "$schema": "./schema.json",
+  "featured": {
+    "2026-11-30": "cm_recommend"
+  },
+  "tasks": [
+    {
+      "id": "cm_name_swap",
+      "level": 2,
+      "type": "contact",
+      "suggestedBy": "izmgamestudios",
+      "text": {
+        "en": "Tell a barista or cashier your name and ask for theirs.",
+        "tr": "Bir baristaya ya da kasiyere adını söyle ve onunkini sor."
+      }
+    },
+    {
+      "id": "cm_driver_thanks",
+      "level": 2,
+      "type": "contact",
+      "suggestedBy": "izmgamestudios",
+      "text": {
+        "en": "Thank the driver out loud when you get off the bus.",
+        "tr": "Otobüsten inerken şoföre sesli teşekkür et."
+      }
+    },
+    {
+      "id": "cm_recommend",
+      "level": 3,
+      "type": "voice",
+      "suggestedBy": "izmgamestudios",
+      "text": {
+        "en": "Ask someone to recommend a book, film or song, then try it.",
+        "tr": "Birinden kitap, film ya da şarkı önerisi iste ve dene."
+      }
+    },
+    {
+      "id": "cm_learned_video",
+      "level": 4,
+      "type": "camera",
+      "suggestedBy": "izmgamestudios",
+      "text": {
+        "en": "Record a 30-second video about something you learned this week.",
+        "tr": "Bu hafta öğrendiğin bir şeyi anlatan 30 saniyelik bir video çek."
+      }
+    },
+    {
+      "id": "cm_live_questions",
+      "level": 5,
+      "type": "broadcast",
+      "suggestedBy": "izmgamestudios",
+      "text": {
+        "en": "Go live for 10 minutes and answer three questions from viewers.",
+        "tr": "10 dakika canlı yayın aç ve izleyicilerden gelen üç soruyu cevapla."
+      }
+    },
+    {
+      "id": "cm_open_mic",
+      "level": 6,
+      "type": "stage",
+      "suggestedBy": "izmgamestudios",
+      "text": {
+        "en": "Sign up for an open mic, quiz night or meetup talk this month.",
+        "tr": "Bu ay bir açık mikrofon, quiz gecesi ya da buluşma konuşmasına yazıl."
+      }
+    },
+    {
+      "id": "cm_offline_evening",
+      "level": 7,
+      "type": "recharge",
+      "suggestedBy": "izmgamestudios",
+      "text": {
+        "en": "Spend one evening offline with a single close friend.",
+        "tr": "Bir akşamı internetsiz, tek bir yakın arkadaşınla geçir."
+      }
+    }
+  ]
+}

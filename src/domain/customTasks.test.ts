@@ -1,6 +1,6 @@
 // src/domain/customTasks.test.ts
 import { describe, expect, it } from 'vitest';
-import { createCustomId, isCustomTask, normalizeText, validateSuggestion, type CustomTask } from './customTasks';
+import { BLOCKED_STEMS, BLOCKED_WHOLE, createCustomId, isCustomTask, normalizeText, validateSuggestion, validateTaskText, type CustomTask } from './customTasks';
 import { addCustomTask, completeTask, computeBadges, createInitialState, removeCustomTask } from './progress';
 import { parseState } from './storage';
 import { buildSuggestionUrl } from './suggestionLink';
@@ -110,5 +110,46 @@ describe('case folding', () => {
     expect(foldCase('THEIR WEEKEND')).toBe(foldCase('their weekend'));
     expect(foldCase('İNTİHAR')).toBe('intihar');
     expect(validateSuggestion('KENDİNE ZARAR VER diye yazma.', 3, 'voice')).toBe('unsafe');
+  });
+});
+
+describe('blocklist (EN + TR)', () => {
+  it.each([
+    'Tell a friend you want to end it all.',
+    'Try a prank on a stranger today.',
+    'Bring a knife to the meeting.',
+    'Have a drink until you are drunk.',
+    'Skip meals and starve for a day.',
+    'Place a sports betting slip with a friend.',
+    'Arkadaşınla kumar oynamaya git.',
+    'Bugün hiç yemek yeme, aç kalmak iyi gelir.',
+    'Bir arkadaşınla alkol al ve konuş.',
+    'İntiharı konuşan bir video çek.',
+    'Akşam esrar içip sohbet et.',
+  ])('blocks %s', (text) => {
+    expect(validateTaskText(text)).toBe('unsafe');
+  });
+
+  it.each([
+    'Ask about their skills at a meetup.',
+    'Kuşlara yem ver ve bir komşuyla selamlaş.',
+    'Bugun bir gun boyunca uc kisiye gunaydin de.',
+    'Kus sesleri dinleyerek 10 dakika yuru.',
+    'Kusursuz olmak zorunda değilsin, bir soru sor.',
+    'Toplantıda bir konudan bahsetmek için söz iste.',
+    'Esrarengiz bir film izle ve bir arkadaşına anlat.',
+    'Weed the garden for ten quiet minutes.',
+    'Tell a coworker about your studies.',
+    'Take two photos of the sunset and share one.',
+    'Ask a daredevil friend for advice on courage.',
+  ])('allows %s', (text) => {
+    expect(validateTaskText(text)).toBeNull();
+  });
+
+  it('keeps the lists lower-case and free of duplicates', () => {
+    for (const list of [BLOCKED_WHOLE, BLOCKED_STEMS]) {
+      expect(new Set(list).size).toBe(list.length);
+      for (const w of list) expect(w.toLocaleLowerCase('tr')).toBe(w);
+    }
   });
 });

@@ -1,5 +1,6 @@
 // src/domain/tasks.ts
 import type { LevelId } from './levels';
+import { COMMUNITY_FEATURED, COMMUNITY_TASKS } from './taskPacks';
 
 export type TaskType = 'recharge' | 'contact' | 'voice' | 'camera' | 'broadcast' | 'stage';
 
@@ -22,6 +23,8 @@ export interface Task {
   customText?: string;
   /** Overrides the type's XP (level tasks). */
   xp?: number;
+  /** GitHub username of the community member who suggested an accepted task. */
+  suggestedBy?: string;
 }
 
 /** XP a task is worth before any weekly bonus. */
@@ -153,8 +156,13 @@ export const RECHARGE_TASKS: readonly Task[] = [
 ];
 
 export const ALL_TASKS: readonly Task[] = [...MAIN_TASKS, ...RECHARGE_TASKS];
-/** Everything with an id, including level tasks (kept out of ALL_TASKS so the daily pool stays 100). */
-export const ANY_TASKS: readonly Task[] = [...ALL_TASKS, ...LEVEL_TASKS];
+
+export { COMMUNITY_TASKS };
+/** Built-in level tasks plus accepted community tasks: the pool for daily, weekly and stretch picks and the level map. */
+export const LEVEL_POOL: readonly Task[] = [...MAIN_TASKS, ...COMMUNITY_TASKS];
+
+/** Everything with an id, including level and community tasks (kept out of ALL_TASKS so the built-in count stays 100). */
+export const ANY_TASKS: readonly Task[] = [...ALL_TASKS, ...LEVEL_TASKS, ...COMMUNITY_TASKS];
 
 export const findTask = (id: string, extra: readonly Task[] = []): Task | undefined =>
   ANY_TASKS.find((t) => t.id === id) ?? extra.find((t) => t.id === id);
@@ -197,7 +205,7 @@ export const pickDailyTasks = (
   custom: readonly Task[] = [],
 ): DailyTasks | null => {
   if (level < 2) return null;
-  const pool = [...MAIN_TASKS, ...custom].filter((t) => t.levels.includes(level));
+  const pool = [...LEVEL_POOL, ...custom].filter((t) => t.levels.includes(level));
   const main = pickFrom(pool, recentIds, hashString(`${dateKey}:${level}`), (t) => t.id);
   const recharge = pickFrom(RECHARGE_TASKS, recentIds, hashString(`${dateKey}:recharge`), (t) => t.id);
   return { main, recharge };
@@ -213,13 +221,35 @@ const WEEKLY_TYPES: readonly TaskType[] = ['voice', 'camera', 'broadcast', 'stag
 export const pickWeeklyTask = (
   level: LevelId,
   weekKey: string,
-  excludeId?: string,
+  exclude?: string | readonly string[],
   custom: readonly Task[] = [],
 ): Task | null => {
   if (level < 2) return null;
-  const pool = [...MAIN_TASKS, ...custom].filter((t) => t.levels.includes(level) && t.id !== excludeId);
+  const skip = typeof exclude === 'string' ? [exclude] : (exclude ?? []);
+  const pool = [...LEVEL_POOL, ...custom].filter((t) => t.levels.includes(level) && !skip.includes(t.id));
   const big = pool.filter((t) => WEEKLY_TYPES.includes(t.type));
   const source = big.length > 0 ? big : pool;
   if (source.length === 0) return null;
   return source[hashString(`${weekKey}:weekly:${level}`) % source.length];
+};
+
+/**
+ * The community pick of the week: the task maintainers featured for this Monday in
+ * tasks/*.json when it suits the level (at most one level up), otherwise a rotation
+ * through accepted community tasks of the level. None at L0–L1.
+ */
+export const pickCommunityTask = (
+  level: LevelId,
+  weekKey: string,
+  excludeIds: readonly string[] = [],
+  pool: readonly Task[] = COMMUNITY_TASKS,
+  featured: Readonly<Record<string, string>> = COMMUNITY_FEATURED,
+): Task | null => {
+  if (level < 2) return null;
+  const chosen = pool.find((t) => t.id === featured[weekKey]);
+  const fits = (t: Task) => !excludeIds.includes(t.id) && t.levels.some((l) => l >= 2 && l <= level + 1);
+  if (chosen && fits(chosen)) return chosen;
+  const own = pool.filter((t) => t.levels.includes(level) && !excludeIds.includes(t.id));
+  if (own.length === 0) return null;
+  return own[hashString(`${weekKey}:pick:${level}`) % own.length];
 };

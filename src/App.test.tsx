@@ -200,7 +200,7 @@ describe('App level map with the larger pool', () => {
     const list = () => screen.getByTestId('level-4-tasks').querySelectorAll('li');
     expect(list()).toHaveLength(6);
     fireEvent.click(screen.getByTestId('level-4-toggle'));
-    expect(list()).toHaveLength(21);
+    expect(list()).toHaveLength(22); // 21 built-in + 1 community task
     expect(screen.getByTestId('level-4-toggle')).toHaveTextContent('Show fewer');
   });
 });
@@ -421,5 +421,44 @@ describe('App shell', () => {
     go('faq');
     expect(screen.getByTestId('page-title')).toHaveTextContent('Sık sorulan sorular');
     expect(screen.getAllByTestId('faq-item')).toHaveLength(10);
+  });
+});
+
+describe('App community tasks', () => {
+  it('shows the community pick with a credit, in English and Turkish', async () => {
+    render(<App now={NOW} />);
+    setBattery(40);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+    const card = screen.getByTestId('pick-card');
+    expect(card).toHaveTextContent('Community pick of the week');
+    const credit = card.querySelector('[data-testid="task-credit"]')!;
+    expect(credit).toHaveTextContent('Suggested by @izmgamestudios');
+    expect(credit).toHaveAttribute('href', 'https://github.com/izmgamestudios');
+    await act(async () => { await i18n.changeLanguage('tr'); });
+    expect(screen.getByTestId('pick-card')).toHaveTextContent('Topluluğun haftalık seçimi');
+    expect(screen.getByTestId('pick-card')).toHaveTextContent('Öneren: @izmgamestudios');
+  });
+
+  it('credits community tasks in the level map', () => {
+    render(<App now={NOW} />);
+    setBattery(40);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+    go('plan');
+    const list = screen.getByTestId('level-3-tasks');
+    expect(list).toHaveTextContent('Ask someone to recommend a book, film or song, then try it.');
+    expect(list.querySelector('[data-testid="task-credit"]')).toHaveTextContent('@izmgamestudios');
+  });
+
+  it('records the pick on the board and hides it in support mode', () => {
+    render(<App now={NOW} />);
+    setBattery(40);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+    fireEvent.click(screen.getByTestId('pick-card').querySelector('button')!);
+    go('progress');
+    expect(screen.getByTestId('board-list').querySelector('[data-kind="pick"][data-status="done"]')).not.toBeNull();
+    go('today');
+    setBattery(10);
+    fireEvent.click(screen.getByTestId('save-checkin'));
+    expect(screen.queryByTestId('pick-card')).not.toBeInTheDocument();
   });
 });

@@ -4,6 +4,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import { en } from './locales/en';
 import { tr } from './locales/tr';
+import { PACKS, packTexts } from '../domain/taskPacks';
 
 export const SUPPORTED_LANGUAGES = ['en', 'tr'] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -15,7 +16,11 @@ void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: { en: { translation: en }, tr: { translation: tr } },
+    // Community task texts come from tasks/*.json and join the built-in `tasks.<id>` keys.
+    resources: {
+      en: { translation: { ...en, tasks: { ...en.tasks, ...packTexts(PACKS.tasks, 'en') } } },
+      tr: { translation: { ...tr, tasks: { ...tr.tasks, ...packTexts(PACKS.tasks, 'tr') } } },
+    },
     fallbackLng: 'en',
     supportedLngs: [...SUPPORTED_LANGUAGES],
     load: 'languageOnly',

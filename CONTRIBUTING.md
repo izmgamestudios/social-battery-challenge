@@ -33,12 +33,44 @@ Requirements: Node 20+.
 6. **Privacy:** no analytics, trackers, external fonts or network calls without an issue and maintainer approval first.
 7. Keep PRs small. One concern per PR.
 
-## Adding a built-in task (from an accepted suggestion)
+## Adding a community task (from an accepted suggestion)
 
-1. Add the task to `MAIN_TASKS` in `src/domain/tasks.ts` with a new `id` (`l<level>_<short_name>`), `type` and `levels`.
-2. Add the English text to `tasks` in `en.ts` and the Turkish text in `tr.ts`. Max 110 characters each.
-3. Update the count in `src/domain/tasks.test.ts`.
-4. In the PR description, link the suggestion issue so the suggester is credited.
+Accepted suggestions go into a **task pack**, a JSON file in [`tasks/`](tasks/). No TypeScript needed.
+
+1. Open `tasks/community.json` (or add a new `tasks/<theme>.json`; every file in the folder is loaded).
+2. Add an entry:
+
+   ```json
+   {
+     "id": "cm_short_name",
+     "level": 3,
+     "type": "voice",
+     "suggestedBy": "github-username",
+     "issue": 42,
+     "text": {
+       "en": "Ask someone to recommend a book, film or song, then try it.",
+       "tr": "Birinden kitap, film ya da şarkı önerisi iste ve dene."
+     }
+   }
+   ```
+
+   | Field | Rule |
+   | --- | --- |
+   | `id` | `cm_` + lowercase letters, digits or `_`; unique across all packs |
+   | `level` | 2–7 (L0–L1 never get tasks) |
+   | `type` | `contact`, `voice`, `camera`, `broadcast`, `stage` or `recharge` |
+   | `suggestedBy` | GitHub username without `@`; shown in the app as "Suggested by @…" |
+   | `issue` | Optional: the suggestion's issue number |
+   | `text.en`, `text.tr` | 10–110 characters, no links, nothing on the blocklist (same rules as the in-app form) |
+
+3. Optional: feature it as the **community pick of the week** by adding `"YYYY-MM-DD": "cm_short_name"` under `featured`. The date must be a Monday. The pick is shown to people at that level or one level below, and it is the task for that week's Sunday video.
+4. Run `npm run check:tasks`. CI runs the same check and fails on any problem, naming the file and the task.
+
+Editors that understand JSON Schema autocomplete and check the file through `"$schema": "./schema.json"`.
+
+### Built-in tasks
+
+The 100 core tasks stay in `MAIN_TASKS` in `src/domain/tasks.ts`, with texts in `en.ts` and `tr.ts`. Change them only in a PR that updates the count in `src/domain/tasks.test.ts`.
 
 ### Review checklist for task suggestions (maintainers)
 

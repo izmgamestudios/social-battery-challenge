@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/izmgamestudios/social-battery-challenge/tasks/schema.json",
+  "title": "Social Battery Challenge task pack",
+  "description": "Community tasks accepted by maintainers. Validated by src/domain/taskPacks.test.ts in CI with the same rules as the in-app form.",
+  "type": "object",
+  "required": ["tasks"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "featured": {
+      "description": "Monday date (YYYY-MM-DD) → task id shown as the community pick of that week.",
+      "type": "object",
+      "propertyNames": { "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "additionalProperties": { "type": "string", "pattern": "^cm_[a-z0-9_]{2,40}$" }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "type", "suggestedBy", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^cm_[a-z0-9_]{2,40}$" },
+          "level": { "type": "integer", "minimum": 2, "maximum": 7 },
+          "type": { "enum": ["contact", "voice", "camera", "broadcast", "stage", "recharge"] },
+          "suggestedBy": {
+            "description": "GitHub username of the person who suggested the task (no @).",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"
+          },
+          "issue": { "description": "Issue number of the suggestion.", "type": "integer", "minimum": 1 },
+          "text": {
+            "type": "object",
+            "required": ["en", "tr"],
+            "additionalProperties": false,
+            "properties": {
+              "en": { "type": "string", "minLength": 10, "maxLength": 110 },
+              "tr": { "type": "string", "minLength": 10, "maxLength": 110 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

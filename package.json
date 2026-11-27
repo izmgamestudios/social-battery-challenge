@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "backlog": "node scripts/create-backlog.mjs"
+    "backlog": "node scripts/create-backlog.mjs",
+    "check:tasks": "vitest run src/domain/taskPacks.test.ts src/domain/customTasks.test.ts"
   },
   "dependencies": {
     "i18next": "^27.2.9",

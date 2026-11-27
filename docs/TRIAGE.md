@@ -1,6 +1,9 @@
 # Triage flow
 
-How maintainers handle issues, especially **task suggestions**. Aim: first reply within 3 days.
+How maintainers handle issues, especially **task suggestions**. Target: a first reply within 3 days, a decision within **7 days**.
+
+- **Dashboard:** [open suggestions waiting for review, oldest first](https://github.com/izmgamestudios/social-battery-challenge/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-review+sort%3Acreated-asc)
+- **Reminder:** every Monday the *Weekly triage reminder* workflow opens (or updates) one issue listing what is waiting and what is over the 7-day target. It closes itself when nothing is waiting. Run it by hand from Actions → Weekly triage reminder → Run workflow.
 
 ## Labels
 
@@ -27,7 +30,7 @@ new issue (task-suggestion, needs-review)
         ├─ fails the checklist? ──────────► kind decline reply, close as "not planned"
         │
         └─ passes ────────────────────────► remove `needs-review`, add `accepted`
-                                             → PR: add to src/domain/tasks.ts + en.ts + tr.ts + tests
+                                             → PR: add the task to tasks/community.json (see CONTRIBUTING.md)
 ```
 
 **Checklist** (all must be yes, see [SAFETY.md](../SAFETY.md)):
@@ -43,7 +46,7 @@ new issue (task-suggestion, needs-review)
 
 **Accepted**
 
-> Thank you! This is a great fit for L{level}. We'll add it in the next release and credit you in the changelog.
+> Thank you! This is a great fit for L{level}. We'll add it in the next release with a "Suggested by @you" credit in the app and the changelog.
 
 **Declined**
 

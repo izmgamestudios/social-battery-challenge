@@ -37,6 +37,7 @@ English first, Turkish as the second language (Türkiye is the pilot region). MI
 | Task layers | Every day: a day task and a recharge step. Every week: one bigger *task of the week* (double XP). Every level: one *level task* milestone (100 XP) |
 | Task board | Every task you were given, colour-coded as done / to do / cancelled / missed, with filters (status, kind, period), a status donut and a 6-week chart. Cancel a task any time: no XP, no penalty |
 | Growth strategy | Per-level targets (days, points, pace, weekly milestones, task-completion target) and a chart of your position in the level against the plan, with a ±15 on-track band |
+| Community tasks | Accepted suggestions live in JSON task packs (`tasks/*.json`), checked in CI with the in-app rules. Each shows a "Suggested by @user" credit; one is featured as the **community pick of the week** (never at L0–L1) |
 | Weekly check | Five non-clinical questions about the past week suggest a battery value (15–95 %). It never places anyone in the support range and only moves the slider; the person decides. 4-week trend |
 | Navigation | Hash routes (`#/today`, `#/progress`, `#/plan`, `#/community`, `#/data`, `#/guide`, `#/faq`, `#/credits`, `#/demo`), a header mega menu on desktop, a bottom tab bar on phones, and a footer with contact details |
 | Guide, FAQ, Credits | Step-by-step guide, 10 FAQs and credits for the maker, the studies behind the comfort kit and the open-source stack (EN + TR) |
@@ -69,7 +70,8 @@ src/
   routes.ts     hash router
   i18n/         i18next setup, en.ts (source) and tr.ts (type-checked against en)
   config.ts     REPO_URL, DEMO_URL and the maker's contact details
-docs/           roadmap, sprint backlog
+tasks/          community task packs (JSON) and their schema
+docs/           roadmap, sprint backlog, triage flow
 scripts/        create-backlog.mjs: creates labels, milestones and issues on GitHub
 ```
 
@@ -77,7 +79,8 @@ scripts/        create-backlog.mjs: creates labels, milestones and issues on Git
 
 Contributions are welcome: code, translations and especially **task ideas**.
 
-- **Suggest a task:** use the form in the app or [open a task suggestion](https://github.com/izmgamestudios/social-battery-challenge/issues/new?template=task_suggestion.yml).
+- **Suggest a task:** use the form in the app or [open a task suggestion](https://github.com/izmgamestudios/social-battery-challenge/issues/new?template=task_suggestion.yml). Accepted tasks go into [`tasks/community.json`](tasks/community.json) and show a "Suggested by @you" credit in the app.
+- **Suggestions waiting for review:** [dashboard](https://github.com/izmgamestudios/social-battery-challenge/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-review+sort%3Acreated-asc) · target: a reply within 7 days.
 - **Code:** read [CONTRIBUTING.md](CONTRIBUTING.md). Every change needs tests and both languages.
 - **Safety:** every task and every text near the support screen follows [SAFETY.md](SAFETY.md).
 - **Roadmap:** see [docs/ROADMAP.md](docs/ROADMAP.md).

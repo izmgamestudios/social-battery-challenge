@@ -71,12 +71,15 @@ export const parseState = (raw: unknown): ProgressState => {
   const knownTask = (id: string) => findTask(id, extra) !== undefined;
   const ASSIGNED_RE = /^(daily|recharge|stretch):(.+)$/;
 
-  const weekly: Record<string, string> = {};
-  if (isRecord(raw.weekly)) {
-    for (const [key, id] of Object.entries(raw.weekly)) {
-      if (isDateKey(key) && typeof id === 'string' && knownTask(id)) weekly[key] = id;
+  const byWeek = (value: unknown): Record<string, string> => {
+    const out: Record<string, string> = {};
+    if (!isRecord(value)) return out;
+    for (const [key, id] of Object.entries(value)) {
+      if (isDateKey(key) && typeof id === 'string' && knownTask(id)) out[key] = id;
     }
-  }
+    return out;
+  };
+  const weekly = byWeek(raw.weekly);
 
   return {
     version: 1,
@@ -98,6 +101,7 @@ export const parseState = (raw: unknown): ProgressState => {
       return m !== null && knownTask(m[2]);
     }),
     weekly,
+    picks: byWeek(raw.picks),
     levelTasksDone: [...new Set(
       (Array.isArray(raw.levelTasksDone) ? raw.levelTasksDone : []).filter(
         (n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 2 && n <= 7,

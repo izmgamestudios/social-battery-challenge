@@ -2,6 +2,19 @@
 
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Community task packs in `tasks/*.json` with a JSON Schema and a CI check that uses the in-app rules (#8).
+- "Suggested by @user" credit on task cards and in the level map (#6).
+- Community pick of the week on Today, chosen from `featured` in the pack or rotated by level; never at L0–L1 (#7).
+- Suggestion dashboard link and a weekly triage reminder workflow with a 7-day reply target (#9).
+
+### Changed
+
+- Blocklist split into whole words and word stems, extended in English and Turkish (alcohol, gambling, weapons, eating-disorder terms), with tests for false positives such as "skills", "kuş", "kusursuz" and "esrarengiz" (#10).
+
 ## [0.1.0] - 2026-11-27
 
 First public release. Live demo: https://izmgamestudios.github.io/social-battery-challenge/
@@ -22,4 +35,5 @@ First public release. Live demo: https://izmgamestudios.github.io/social-battery
 - Guide, FAQ and Credits pages; Demo page with sample data.
 - English and Turkish (i18next), MIT license, CI, GitHub Pages deploy, issue forms, sprint backlog script.
 
+[Unreleased]: https://github.com/izmgamestudios/social-battery-challenge/compare/v0.1.0...main
 [0.1.0]: https://github.com/izmgamestudios/social-battery-challenge/releases/tag/v0.1.0

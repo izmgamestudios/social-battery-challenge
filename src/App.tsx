@@ -128,8 +128,13 @@ export default function App({ now = () => new Date() }: AppProps) {
   const weekKey = plan?.weekKey ?? weekStartKey(todayKey);
   const weeklyTask = plan?.weekly ?? null;
   const levelTask = plan?.levelTask ?? null;
+  const pickTask = plan?.pick ?? null;
   const customTasks = useMemo(() => customTasksAsTasks(state), [state]);
   const weeklyDone = weeklyTask ? isDoneInWeek(state, weekKey, weeklyTask.id) : false;
+  const pickDone = pickTask ? isDoneInWeek(state, weekKey, pickTask.id) : false;
+  const pickCancelledDay = pickTask
+    ? (Array.from({ length: 7 }, (_, i) => addDays(weekKey, i)).find((d) => isTaskCancelled(state, d, pickTask.id)) ?? null)
+    : null;
   const weeklyCancelledDay = weeklyTask
     ? (Array.from({ length: 7 }, (_, i) => addDays(weekKey, i)).find((d) => isTaskCancelled(state, d, weeklyTask.id)) ?? null)
     : null;
@@ -293,6 +298,20 @@ export default function App({ now = () => new Date() }: AppProps) {
                     onCancel={(id) => setState((s) => toggleCancel(s, weeklyCancelledDay ?? todayKey, id))}
                     multiplier={WEEKLY_MULTIPLIER}
                     accent="#7c3aed"
+                  />
+                </div>
+              )}
+              {pickTask && (
+                <div data-testid="pick-card">
+                  <TaskCard
+                    heading={t('layers.pick')}
+                    hint={t('layers.pickHint')}
+                    task={pickTask}
+                    done={pickDone}
+                    cancelled={pickCancelledDay !== null}
+                    onComplete={onComplete}
+                    onCancel={(id) => setState((s) => toggleCancel(s, pickCancelledDay ?? todayKey, id))}
+                    accent="#f59e0b"
                   />
                 </div>
               )}

@@ -22,13 +22,44 @@ export const CUSTOM_TYPES: readonly TaskType[] = ['contact', 'voice', 'camera', 
 export type SuggestionError = 'tooShort' | 'tooLong' | 'level' | 'type' | 'link' | 'unsafe' | 'limit' | 'duplicate';
 
 /**
- * Words that never belong in a challenge task. This is a first filter for the
- * device only; every community suggestion is also reviewed by a maintainer.
+ * Words that never belong in a challenge task (see SAFETY.md). This is a first
+ * filter for the device and for task packs; every community suggestion is also
+ * reviewed by a maintainer. Matching is case-folded and starts at a word edge,
+ * so "skills" never matches "kill" and "kuş" never matches "kus".
+ *
+ * WHOLE: the term must stand alone. STEMS: the term starts a word and may take
+ * any ending, which suits Turkish suffixes ("intihar" → "intiharı").
+ * Add to these lists when reviewers decline a suggestion for the same reason twice.
  */
-const BLOCKED = [
-  'suicide', 'self-harm', 'self harm', 'kill', 'hurt yourself', 'cut yourself', 'overdose', 'starve',
-  'intihar', 'öldür', 'kendine zarar', 'kendini kes', 'aç kal', 'kus',
+export const BLOCKED_WHOLE: readonly string[] = [
+  // self-harm and suicide
+  'hurt yourself', 'cut yourself', 'end it all', 'die',
+  // weapons ("gun" alone is left out: it is "gün" typed without Turkish letters)
+  'guns', 'firearm', 'knife', 'weapon', 'weapons',
+  // substances ("weed" is left out: weeding a garden is a fine recharge task)
+  'drug', 'drugs', 'vape',
+  // dares and pranks
+  'dare', 'prank', 'pranks',
+  // turkish
+  // ("kus" alone is left out: it is "kuş" typed without Turkish letters; "esrar" is whole-word because of "esrarengiz")
+  'silah', 'bıçak', 'ot iç', 'aç kal', 'esrar',
 ];
+
+export const BLOCKED_STEMS: readonly string[] = [
+  // self-harm, suicide, eating disorders
+  'suicid', 'self-harm', 'self harm', 'selfharm', 'overdos', 'starv', 'purg', 'anorexi', 'bulimi', 'calorie', 'kill',
+  // substances and gambling
+  'alcohol', 'drunk', 'cocaine', 'gambl', 'casino', 'betting',
+  // sexual content
+  'nude', 'naked', 'sexting',
+  // turkish
+  'intihar', 'öldür', 'kendine zarar', 'kendini kes', 'kustur', 'kusmak', 'kusar', 'anoreksi', 'kalori', 'aç kalmak',
+  'alkol', 'sarhoş', 'uyuşturucu', 'kokain', 'kumar', 'bahis', 'çıplak', 'silahla',
+];
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const WHOLE_RE = BLOCKED_WHOLE.map((w) => new RegExp(`(^|[^\\p{L}])${escapeRe(foldCase(w))}([^\\p{L}]|$)`, 'u'));
+const STEM_RE = BLOCKED_STEMS.map((w) => new RegExp(`(^|[^\\p{L}])${escapeRe(foldCase(w))}`, 'u'));
 
 const LINK_RE = /(https?:\/\/|www\.|\.(com|net|org|io|tr)\b)/i;
 
@@ -44,11 +75,23 @@ export const normalizeText = (text: string): string =>
  * Case fold that works for Turkish and English text alike: Turkish lowercasing
  * turns "I" into "ı", so "ı" is folded to "i" before comparing.
  */
-export const foldCase = (text: string): string => text.toLocaleLowerCase('tr').replace(/ı/g, 'i');
+export function foldCase(text: string): string {
+  return text.toLocaleLowerCase('tr').replace(/ı/g, 'i');
+}
 
-const containsBlocked = (text: string): boolean => {
+export const containsBlocked = (text: string): boolean => {
   const lower = foldCase(text);
-  return BLOCKED.some((word) => new RegExp(`(^|[^\\p{L}])${word}([^\\p{L}]|$)`, 'u').test(lower));
+  return WHOLE_RE.some((re) => re.test(lower)) || STEM_RE.some((re) => re.test(lower));
+};
+
+/** Shared by the in-app form and the task-pack check, so both apply the same rules. */
+export const validateTaskText = (rawText: string): 'tooShort' | 'tooLong' | 'link' | 'unsafe' | null => {
+  const text = normalizeText(rawText);
+  if (text.length < CUSTOM_MIN_LENGTH) return 'tooShort';
+  if (text.length > CUSTOM_MAX_LENGTH) return 'tooLong';
+  if (LINK_RE.test(text)) return 'link';
+  if (containsBlocked(text)) return 'unsafe';
+  return null;
 };
 
 export const validateSuggestion = (
@@ -62,8 +105,8 @@ export const validateSuggestion = (
   if (text.length > CUSTOM_MAX_LENGTH) return 'tooLong';
   if (!CUSTOM_LEVELS.includes(level as LevelId)) return 'level';
   if (!CUSTOM_TYPES.includes(type as TaskType)) return 'type';
-  if (LINK_RE.test(text)) return 'link';
-  if (containsBlocked(text)) return 'unsafe';
+  const textError = validateTaskText(text);
+  if (textError) return textError;
   if (existing.length >= CUSTOM_MAX_COUNT) return 'limit';
   if (existing.some((t) => foldCase(t.text) === foldCase(text))) return 'duplicate';
   return null;

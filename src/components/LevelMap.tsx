@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { getComfortSteps } from '../domain/comfort';
 import { getLadderStep } from '../domain/ladder';
 import { LEVELS, type Level, type LevelId } from '../domain/levels';
-import { MAIN_TASKS, TASK_XP, type Task } from '../domain/tasks';
+import { COMMUNITY_TASKS, LEVEL_POOL, MAIN_TASKS, TASK_XP, type Task } from '../domain/tasks';
+import { Credit } from './Credit';
 
 interface Props {
   current: LevelId;
@@ -30,7 +31,7 @@ function LevelHeader({ level, here, customCount = 0 }: { level: Level; here: boo
       </span>
       <span className="text-xs text-slate-500 dark:text-slate-400">
         {level.min}–{Math.min(level.max, 100)}% · {t(step.isCap ? 'ladder.dailyCap' : 'ladder.daily', { count: step.dailyMinutes })}
-        {level.id >= 2 && ` · ${t('ladder.taskCount', { count: MAIN_TASKS.filter((task) => task.levels.includes(level.id)).length + customCount })}`}
+        {level.id >= 2 && ` · ${t('ladder.taskCount', { count: LEVEL_POOL.filter((task) => task.levels.includes(level.id)).length + customCount })}`}
       </span>
       {here && (
         <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-900/50 dark:text-sky-200">
@@ -58,8 +59,8 @@ function LevelItems({ id, preview = false, custom = [] }: { id: LevelId; preview
       </>
     );
   }
-  // The user's own tasks first, so they're easy to find.
-  const tasks = [...custom, ...MAIN_TASKS].filter((task) => task.levels.includes(id));
+  // The user's own tasks first, then community tasks, so both are easy to find.
+  const tasks = [...custom, ...COMMUNITY_TASKS, ...MAIN_TASKS].filter((task) => task.levels.includes(id));
   const visible = preview || expanded ? tasks : tasks.slice(0, PREVIEW_COUNT);
   return (
     <>
@@ -68,6 +69,7 @@ function LevelItems({ id, preview = false, custom = [] }: { id: LevelId; preview
           <li key={task.id} className="flex items-start justify-between gap-3">
             <span>
               {task.customText ?? t(`tasks.${task.id}`)}
+              {task.suggestedBy && <Credit handle={task.suggestedBy} className="ms-2" />}
               {task.customText && (
                 <span className="ms-2 rounded-full bg-violet-100 px-1.5 py-0.5 text-[11px] font-medium text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">
                   {t('suggest.mineChip')}

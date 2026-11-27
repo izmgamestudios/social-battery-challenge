@@ -1,7 +1,7 @@
 // src/domain/levelUp.ts
 import type { LevelId } from './levels';
 import { addDays, customTasksAsTasks, diffDays, type ProgressState } from './progress';
-import { hashString, MAIN_TASKS, type Task } from './tasks';
+import { hashString, LEVEL_POOL, type Task } from './tasks';
 
 /** Rolling window, in days including today. */
 export const LEVEL_UP_WINDOW_DAYS = 7;
@@ -27,7 +27,7 @@ export interface LevelProgress {
  * the social step this rule measures.
  */
 export const getLevelProgress = (state: ProgressState, level: LevelId, todayKey: string): LevelProgress => {
-  const pool: readonly Task[] = [...MAIN_TASKS, ...customTasksAsTasks(state)];
+  const pool: readonly Task[] = [...LEVEL_POOL, ...customTasksAsTasks(state)];
   const next = nextLevelOf(level);
   const windowStart = addDays(todayKey, -(LEVEL_UP_WINDOW_DAYS - 1));
   let done = 0;
@@ -53,7 +53,7 @@ export const pickStretchTask = (
 ): Task | null => {
   const next = nextLevelOf(level);
   if (next === null) return null;
-  const pool = MAIN_TASKS.filter((t) => t.levels.includes(next) && !t.levels.includes(level) && t.id !== excludeId);
+  const pool = LEVEL_POOL.filter((t) => t.levels.includes(next) && !t.levels.includes(level) && t.id !== excludeId);
   if (pool.length === 0) return null;
   const fresh = pool.filter((t) => !recentIds.has(t.id));
   const source = fresh.length > 0 ? fresh : pool;

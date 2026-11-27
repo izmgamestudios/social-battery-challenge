@@ -27,6 +27,8 @@ export interface ProgressState {
   assigned: Record<string, string[]>;
   /** Monday dateKey → the week's task id. */
   weekly: Record<string, string>;
+  /** Monday dateKey → the community pick shown that week. */
+  picks: Record<string, string>;
   /** Levels whose level task is done. */
   levelTasksDone: number[];
   /** Monday dateKey → that week's self-test answers and suggested battery. */
@@ -53,6 +55,7 @@ export const createInitialState = (): ProgressState => ({
   cancelled: {},
   assigned: {},
   weekly: {},
+  picks: {},
   levelTasksDone: [],
   selfTests: {},
   savedAt: 0,
@@ -223,6 +226,9 @@ export const recordAssigned = (
 
 export const setWeeklyTask = (state: ProgressState, weekKey: string, taskId: string): ProgressState =>
   state.weekly[weekKey] ? state : { ...state, weekly: { ...state.weekly, [weekKey]: taskId } };
+
+export const setPickTask = (state: ProgressState, weekKey: string, taskId: string): ProgressState =>
+  state.picks[weekKey] ? state : { ...state, picks: { ...state.picks, [weekKey]: taskId } };
 
 /** True if the task was completed on any day of the week starting at `weekKey`. */
 export const isDoneInWeek = (state: ProgressState, weekKey: string, taskId: string): boolean =>

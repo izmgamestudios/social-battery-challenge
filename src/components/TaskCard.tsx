@@ -1,6 +1,7 @@
 // src/components/TaskCard.tsx
 import { useTranslation } from 'react-i18next';
 import { taskXp, type Task } from '../domain/tasks';
+import { Credit } from './Credit';
 
 interface Props {
   heading: string;
@@ -38,6 +39,7 @@ export function TaskCard({ heading, task, done, onComplete, cancelled = false, o
           {t('suggest.mineChip')}
         </span>
       )}
+      {task.suggestedBy && <Credit handle={task.suggestedBy} className="mt-1" />}
       {cancelled && <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('layers.cancelled')}</p>}
       <div className="mt-4 flex gap-2">
         <button
