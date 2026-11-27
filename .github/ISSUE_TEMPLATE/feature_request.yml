@@ -1,0 +1,22 @@
+name: Feature request / Özellik önerisi
+description: Suggest an improvement to the app.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Sorun
+      description: What is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea / Fikir
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety impact / Güvenlik etkisi
+      description: Could this add pressure for people with very low battery (L0–L1)? See SAFETY.md.

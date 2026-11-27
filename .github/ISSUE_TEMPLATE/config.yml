@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: In crisis? Find a free helpline / Kriz anında destek
+    url: https://findahelpline.com
+    about: This project is not a crisis service. In Türkiye call 112.
+  - name: Security vulnerability
+    url: https://github.com/izmgamestudios/social-battery-challenge/security/advisories/new
+    about: Please report security issues privately.
